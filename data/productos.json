@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-28T01:17:49.900Z",
+ "actualizado": "2026-11-28T18:05:55.081Z",
  "productos": [
   {
    "id": "H01",
@@ -88,7 +88,7 @@
    "etiqueta": null,
    "foto": "afnan-9pm.webp",
    "orden": 3,
-   "top": 2,
+   "top": 3,
    "sku": "6290171002338"
   },
   {
@@ -148,7 +148,6 @@
    "etiqueta": null,
    "foto": "club-de-nuit-intense-man.webp",
    "orden": 5,
-   "top": 3,
    "sku": "6085010044712"
   },
   {
@@ -203,11 +202,12 @@
      "usd": 20.5
     }
    },
-   "estado": "disponible",
-   "existencias": 3,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "nautica-voyage.webp",
    "orden": 7,
+   "top": 2,
    "sku": "31655531908"
   },
   {
@@ -264,7 +264,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 7,
+   "existencias": 6,
    "etiqueta": null,
    "foto": "9am-dive.webp",
    "orden": 9,
@@ -414,7 +414,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 3,
+   "existencias": 2,
    "etiqueta": null,
    "foto": "jean-lowe-vibe.webp",
    "orden": 14,
@@ -444,7 +444,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 2,
+   "existencias": 1,
    "etiqueta": null,
    "foto": "asad-bourbon.webp",
    "orden": 15,
@@ -795,7 +795,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 2,
+   "existencias": 1,
    "etiqueta": null,
    "foto": "stallion53-paradise.webp",
    "orden": 7,
