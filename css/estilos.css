@@ -1346,3 +1346,48 @@ body:has(.barra-pedido:not(.vacio)) { padding-bottom: calc(var(--alto-nav) + var
   .reg-lista { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .reg-lista li { grid-template-columns: 1fr; align-items: start; padding: 18px; }
 }
+
+/* Beneficios: programa de referidos (Refiere y gana) */
+.referidos { margin: 20px var(--pad) 0; padding: 26px 20px; border-radius: var(--r-l); border: 1px solid rgb(196 161 255 / 0.3); background: radial-gradient(120% 90% at 0% 0%, rgb(196 161 255 / 0.12), transparent 60%), var(--noche-2); }
+.referidos h2 { font: 700 21px/1.2 var(--display); margin-bottom: 8px; text-wrap: balance; }
+.ref-sub { color: var(--tinta-2); font-size: 15px; max-width: 62ch; margin-bottom: 20px; text-wrap: pretty; }
+.referidos .seccion-etiqueta { border-radius: 12px; font-size: 12.5px; letter-spacing: 0.01em; text-transform: none; }
+.ref-premios { display: grid; gap: 12px; }
+.ref-premio { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 16px; border-radius: var(--r-m); background: rgb(14 7 24 / 0.45); border: 1px solid var(--linea-suave); }
+.ref-premio h3 { font: 700 15.5px/1.25 var(--display); }
+.ref-premio ul { grid-column: 1 / -1; list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.ref-premio li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 14.5px; color: var(--tinta-2); }
+.ref-premio li .ico { width: 18px; height: 18px; margin-top: 2px; stroke-width: 2.2; color: var(--oro); }
+.ref-premio strong { color: var(--tinta); }
+.ref-tu { border-color: rgb(242 211 138 / 0.3); }
+.ref-nuevo .reg-ico { background: var(--lila-fondo); color: var(--lila); }
+.ref-nuevo li .ico { color: var(--lila); }
+.ref-titulo { font: 700 15px/1.3 var(--texto); margin: 24px 0 12px; }
+.ref-pasos { list-style: none; margin: 0; padding: 0; display: grid; position: relative; }
+.ref-pasos li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; position: relative; padding-bottom: 16px; }
+.ref-pasos li:last-child { padding-bottom: 0; }
+.ref-pasos li:not(:last-child)::before { content: ""; position: absolute; left: 17px; top: 38px; bottom: 2px; width: 2px; border-radius: 2px; background: linear-gradient(var(--lila), rgb(196 161 255 / 0.15)); }
+.ref-num { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--lila-fondo); color: var(--lila); border: 1px solid rgb(196 161 255 / 0.35); font: 700 15px/1 var(--display); }
+.ref-pasos li:last-child .ref-num { background: var(--oro-fondo); color: var(--oro); border-color: rgb(242 211 138 / 0.45); }
+.ref-pasos p { color: var(--tinta-2); font-size: 14.5px; padding-top: 7px; max-width: 46ch; }
+.ref-acciones { display: grid; gap: 10px; margin-top: 24px; }
+.ref-acciones .btn { width: 100%; }
+.ref-condiciones { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--linea-suave); }
+.ref-condiciones h3 { font: 600 12px/1.3 var(--texto); letter-spacing: 0.04em; text-transform: uppercase; color: var(--tinta-3); margin-bottom: 8px; }
+.ref-condiciones ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; line-height: 1.5; color: var(--tinta-3); }
+@media (min-width: 760px) {
+  .ref-premios { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ref-premio { padding: 20px; align-content: start; }
+  .ref-acciones { grid-template-columns: auto auto; justify-content: start; }
+  .ref-acciones .btn { width: auto; padding: 0 22px; }
+}
+@media (min-width: 1000px) {
+  .referidos { margin-left: var(--pad); margin-right: var(--pad); padding: 36px 40px; }
+  .referidos h2 { font-size: 24px; }
+  .ref-pasos { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .ref-pasos li { grid-template-columns: 1fr; align-content: start; gap: 12px; padding-bottom: 0; }
+  .ref-pasos li:not(:last-child)::before { left: 46px; right: -16px; top: 17px; bottom: auto; width: auto; height: 2px; background: linear-gradient(90deg, var(--lila), rgb(196 161 255 / 0.15)); }
+  .ref-pasos p { padding-top: 0; }
+  .ref-condiciones ul { display: block; columns: 2; column-gap: 40px; }
+  .ref-condiciones li { break-inside: avoid; margin-bottom: 4px; }
+}
