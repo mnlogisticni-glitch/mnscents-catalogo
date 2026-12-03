@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T22:05:48.666Z",
+ "actualizado": "2026-12-03T22:11:20.168Z",
  "productos": [
   {
    "id": "H01",
@@ -627,6 +627,31 @@
    "sku": "6294015181913"
   },
   {
+   "id": "H22",
+   "catalogo": "caballeros",
+   "nombre": "Vulcan Feu",
+   "marca": "French Avenue",
+   "presentacion": "100 ml",
+   "notas": [],
+   "descripcion": "",
+   "precios": {
+    "detalle": {
+     "cs": 1990,
+     "usd": 54.1
+    },
+    "mayor": {
+     "cs": 1430,
+     "usd": 38.85
+    }
+   },
+   "estado": "coming_soon",
+   "existencias": 0,
+   "etiqueta": null,
+   "foto": "vulcan-feu.webp",
+   "orden": 22,
+   "sku": "6290360378053"
+  },
+  {
    "id": "D01",
    "catalogo": "damas",
    "nombre": "9AM Pour Femme",
@@ -861,6 +886,31 @@
    "foto": "stallion53-la-furia.webp",
    "orden": 8,
    "sku": "6294021909532"
+  },
+  {
+   "id": "D09",
+   "catalogo": "damas",
+   "nombre": "Yara Candy",
+   "marca": "Lattafa",
+   "presentacion": "100 ml",
+   "notas": [],
+   "descripcion": "",
+   "precios": {
+    "detalle": {
+     "cs": 1490,
+     "usd": 40.5
+    },
+    "mayor": {
+     "cs": 1035,
+     "usd": 28.15
+    }
+   },
+   "estado": "coming_soon",
+   "existencias": 0,
+   "etiqueta": null,
+   "foto": "yara-candy.webp",
+   "orden": 9,
+   "sku": "23"
   }
  ]
 }
