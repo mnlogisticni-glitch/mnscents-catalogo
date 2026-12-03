@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T04:46:21.964Z",
+ "actualizado": "2026-12-03T21:20:15.936Z",
  "productos": [
   {
    "id": "H01",
@@ -25,7 +25,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 20,
+   "existencias": 19,
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
@@ -596,6 +596,35 @@
    "foto": "9pm-rebel.webp",
    "orden": 20,
    "sku": "6290171075288"
+  },
+  {
+   "id": "H21",
+   "catalogo": "caballeros",
+   "nombre": "CLUB DE NUIT PRECIEUX I",
+   "marca": "Armaf",
+   "presentacion": "55 ml",
+   "notas": [
+    "MADERA",
+    "CITRICO",
+    "VARONIL"
+   ],
+   "descripcion": "",
+   "precios": {
+    "detalle": {
+     "cs": 2390,
+     "usd": 64.95
+    },
+    "mayor": {
+     "cs": 1820,
+     "usd": 49.45
+    }
+   },
+   "estado": "coming_soon",
+   "existencias": 0,
+   "etiqueta": null,
+   "foto": "club-de-nuit-precieux-i.webp",
+   "orden": 21,
+   "sku": "6294015181913"
   },
   {
    "id": "D01",
