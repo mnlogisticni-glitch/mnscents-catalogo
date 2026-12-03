@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T22:03:17.271Z",
+ "actualizado": "2026-12-03T22:05:48.666Z",
  "productos": [
   {
    "id": "H01",
@@ -143,7 +143,7 @@
      "usd": 31.65
     }
    },
-   "estado": "agotado",
+   "estado": "coming_soon",
    "existencias": 0,
    "etiqueta": null,
    "foto": "club-de-nuit-intense-man.webp",
@@ -172,7 +172,7 @@
      "usd": 26.2
     }
    },
-   "estado": "agotado",
+   "estado": "coming_soon",
    "existencias": 0,
    "etiqueta": null,
    "foto": "uomo-intense.webp",
@@ -233,7 +233,7 @@
      "usd": 27.3
     }
    },
-   "estado": "agotado",
+   "estado": "coming_soon",
    "existencias": 0,
    "etiqueta": null,
    "foto": "badee-al-oud-for-glory.webp",
@@ -294,7 +294,7 @@
      "usd": 37.35
     }
    },
-   "estado": "agotado",
+   "estado": "coming_soon",
    "existencias": 0,
    "etiqueta": "top",
    "foto": "hawas-ice.webp",
@@ -323,7 +323,7 @@
      "usd": 38.85
     }
    },
-   "estado": "agotado",
+   "estado": "coming_soon",
    "existencias": 0,
    "etiqueta": null,
    "foto": "hawas-tropical.webp",
@@ -649,7 +649,7 @@
      "usd": 32.2
     }
    },
-   "estado": "agotado",
+   "estado": "coming_soon",
    "existencias": 0,
    "etiqueta": "top",
    "foto": "9am-pour-femme.webp",
@@ -769,7 +769,7 @@
      "usd": 25.4
     }
    },
-   "estado": "agotado",
+   "estado": "coming_soon",
    "existencias": 0,
    "etiqueta": null,
    "foto": "yara-tous.webp",
