@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T21:31:23.042Z",
+ "actualizado": "2026-12-03T22:03:17.271Z",
  "productos": [
   {
    "id": "H01",
@@ -168,8 +168,8 @@
      "usd": 38
     },
     "mayor": {
-     "cs": 960,
-     "usd": 26.1
+     "cs": 965,
+     "usd": 26.2
     }
    },
    "estado": "agotado",
