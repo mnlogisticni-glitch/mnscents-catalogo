@@ -27,13 +27,17 @@ jobs:
         with:
           ref: main
       # Fotos que llegan desde el punto de venta (img/entrantes/): se les quita el fondo y pasan a img/productos
+      # Python fijo: con el Python más nuevo del servidor el quitafondos (rembg) no se instala y las fotos salían con fondo blanco
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
       - name: Fotos nuevas
         run: |
           # ojo: "ls a b c" falla si falta CUALQUIERA de los tipos; find cuenta solo los que hay
           if [ -n "$(find img/entrantes -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print -quit)" ]; then
             python3 -m venv /tmp/fotos
             /tmp/fotos/bin/pip install --quiet pillow
-            /tmp/fotos/bin/pip install --quiet "rembg[cpu]==2.0.67" || echo "No se pudo instalar el quitafondos: se publican con su fondo."
+            /tmp/fotos/bin/pip install --quiet "rembg[cpu]==2.0.67" || /tmp/fotos/bin/pip install --quiet "rembg[cpu]>=2.0.67,<2.1" || echo "::warning::No se pudo instalar el quitafondos: las fotos se publican con su fondo."
             /tmp/fotos/bin/python scripts/fotos-entrantes.py
           else
             echo "Sin fotos nuevas."
