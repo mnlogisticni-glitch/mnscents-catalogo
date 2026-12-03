@@ -678,3 +678,27 @@ html { scroll-padding-top: 76px; scroll-padding-bottom: calc(var(--alto-nav) + v
 .segmento.tres-op { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .segmento.tres-op button { font-size: 13.5px; gap: 5px; }
 .en-sec .interruptor + .en-genero { margin-top: 14px; }
+
+/* Precio y descuento por perfume ("vendido en") */
+.l-precio { flex-wrap: wrap; row-gap: 4px; column-gap: 8px; }
+.l-precio s { color: var(--tinta-3); }
+.l-precio.rebajado b { color: var(--tinta); font-weight: 700; }
+.l-desc { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid rgb(196 161 255 / 0.35); color: var(--lila); font-size: 12px; font-weight: 600; line-height: 1.2; }
+.l-desc .ico { width: 13px; height: 13px; }
+.l-precio.rebajado .l-desc { border-color: transparent; background: var(--verde-fondo, rgb(110 231 168 / 0.14)); color: var(--verde); }
+.le-ayuda b { color: var(--tinta); }
+.le-atajos { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.le-atajos .chip { min-height: 40px; padding: 0 14px; }
+.le-campos { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0 10px; align-items: start; }
+.le-campos .con-pre:not(.grande) input { height: 56px; }
+.le-campos .con-pre.grande input { height: 56px; font-size: 22px; }
+.le-info:empty { display: none; }
+.le-info { display: grid; gap: 8px; margin: 2px 0 14px; }
+.le-info p { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--tinta-2); }
+.le-info .ico { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.le-info b { color: var(--tinta); }
+.le-desc .ico { color: var(--verde); }
+.le-gana { padding-left: 26px; }
+.le-aviso { padding: 10px 12px; border-radius: 12px; }
+.le-aviso.error { background: var(--rojo-fondo); color: var(--rojo) !important; }
+.le-aviso.aviso, .le-aviso.info { background: var(--oro-fondo); color: var(--oro) !important; }

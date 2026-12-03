@@ -79,9 +79,18 @@ with sync_playwright() as p:
     total_mayor = 4 * 985 + 2 * 1150
     ok(f'Total mayorista C${total_mayor:,}', f'C${total_mayor:,}' in pg.inner_text('#h-carrito .t-final'), pg.inner_text('#h-carrito .t-final'))
     pg.click('#h-carrito [data-accion="editar-linea"][data-ref$="(SKU-H05)"]'); pg.wait_for_selector('#h-linea[open]')
-    pg.fill('[name="precio"]', '1100'); pg.fill('[name="descuento"]', '50'); pg.click('#h-linea [type="submit"]'); pg.wait_for_timeout(300)
-    total2 = 4 * 985 + 2 * 1100 - 50
-    ok('Precio y descuento a mano cambian el total', f'C${total2:,}' in pg.inner_text('#h-carrito .t-final'))
+    ok('La hoja de descuento dice el precio normal (mayorista) y lo que costó', 'Precio normal C$1,150 (mayorista)' in pg.inner_text('#h-linea .le-ayuda'), pg.inner_text('#h-linea .le-ayuda'))
+    pg.click('#h-linea [data-accion="atajo-desc"]:has-text("−C$50")'); pg.wait_for_timeout(100)
+    ok('Atajo −C$50: "vendido en" C$1,100 y descuento C$50', pg.input_value('#h-linea [name="vendido"]') == '1100' and pg.input_value('#h-linea [name="rebaja"]') == '50')
+    ok('Muestra el descuento por perfume y en total', 'Descuento de C$50 (4 %) por perfume · C$100 en total' in pg.inner_text('#h-linea .le-info'), pg.inner_text('#h-linea .le-info'))
+    pg.fill('#h-linea [name="rebaja"]', '60'); pg.wait_for_timeout(100)
+    ok('Escribir el descuento calcula el "vendido en"', pg.input_value('#h-linea [name="vendido"]') == '1090')
+    pg.fill('#h-linea [name="vendido"]', '1100'); pg.wait_for_timeout(100)
+    pg.screenshot(path=f'{S}/pos-15-descuento.png')
+    pg.click('#h-linea [type="submit"]'); pg.wait_for_timeout(300)
+    total2 = 4 * 985 + 2 * 1100
+    ok('Vendido en C$1,100 cambia el total', f'C${total2:,}' in pg.inner_text('#h-carrito .t-final'))
+    ok('La línea muestra el precio tachado y el descuento', '−C$100' in pg.inner_text('#h-carrito [data-ref$="(SKU-H05)"].l-precio') and pg.locator('#h-carrito [data-ref$="(SKU-H05)"].l-precio s').count() == 1)
     pg.click('#h-carrito [data-accion="abrir-cliente"]'); pg.wait_for_selector('#h-cliente[open]')
     pg.fill('[data-buscar="cliente"]', 'maría'); pg.wait_for_timeout(150)
     ok('Busca clientes de la hoja', pg.locator('.cl-op').count() == 2 and 'MARÍA LÓPEZ' in pg.inner_text('.cl-lista'))
@@ -95,7 +104,7 @@ with sync_playwright() as p:
     pg.click('[data-accion="confirmar-venta"]'); pg.wait_for_selector('.ls-estado.ok', timeout=10000)
     f = filas_ventas()[-2:]
     ok('En la hoja: misma venta #3, banco Banpro, cliente y ciudad', all(x[1] == 3 and x[10] == 'Transferencia bancaria' and x[21] == 'Banpro' and x[2] == 'Variedades Rosa' and x[4] == 'León' for x in f), f)
-    ok('Precio a mano y descuento llegan a la hoja', f[1][7] == 1100 and f[1][8] == 50 and f[0][7] == 985, f)
+    ok('En la hoja: precio normal, descuento y total', f[1][7] == 1150 and f[1][8] == 100 and f[1][9] == 2200 and f[0][7] == 985, f)
     cl = [x for x in hoja('Clientes')[3:] if x[0]]
     ok('El cliente nuevo se agregó a la hoja Clientes', ['Variedades Rosa', '8765-4321', 'León'] == cl[-1][:3], cl[-1][:3])
     wa = urllib.parse.unquote(pg.get_attribute('.listo a.btn', 'href'))
@@ -241,7 +250,7 @@ with sync_playwright() as p:
 
     print('\nPrecio especial: sin sello')
     pg.click('#h-carrito .linea:not(.canje) [data-accion="editar-linea"]'); pg.wait_for_selector('#h-linea[open]')
-    pg.fill('#h-linea [name="descuento"]', '100'); pg.click('#h-linea [type="submit"]'); pg.wait_for_timeout(350)
+    pg.fill('#h-linea [name="rebaja"]', '100'); pg.click('#h-linea [type="submit"]'); pg.wait_for_timeout(350)
     ok('Con descuento, por defecto no suma sello', 'no suma sello' in pg.inner_text('#h-carrito .sello-switch') and not pg.is_checked('#h-carrito [data-accion="sello"]'), pg.inner_text('#h-carrito .beneficios'))
     pg.click('#h-carrito .sello-switch'); pg.wait_for_timeout(200)
     ok('Pero puedes decidir que sí sume', 'suma 1 sello' in pg.inner_text('#h-carrito .sello-switch'))

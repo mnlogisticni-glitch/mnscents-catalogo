@@ -1,6 +1,6 @@
 // Pruebas de los cálculos del punto de venta (pos/js/logica.js). Uso: node scripts/test-pos-logica.mjs
 import assert from 'node:assert/strict';
-import { calcularVenta, vuelto, billetesSugeridos, stockVisible, armarVenta, telWa, recibo, leerVinculo, coincide, nivelStock, titulo, fmtCS } from '../pos/js/logica.js';
+import { calcularVenta, vuelto, billetesSugeridos, stockVisible, armarVenta, telWa, recibo, leerVinculo, coincide, nivelStock, titulo, fmtCS, rebaja, ATAJOS_DESCUENTO } from '../pos/js/logica.js';
 
 let ok = 0, fallos = 0;
 const prueba = (n, fn) => { try { fn(); ok++; console.log('  ✓ ' + n); } catch (e) { fallos++; console.log('  ✗ ' + n + '\n    ' + e.message); } };
@@ -106,6 +106,36 @@ prueba('El enlace de la hoja se lee; uno alterado o de otro sitio no', () => {
   assert.equal(leerVinculo('#vincular=' + b({ u: 'https://malo.com/exec', t: 'x'.repeat(40) })), null);
   assert.equal(leerVinculo('#vincular=' + b({ u: 'https://script.google.com/macros/s/a/exec', t: 'corta' })), null);
   assert.equal(leerVinculo('#vincular=%%%'), null); assert.equal(leerVinculo(''), null);
+});
+
+console.log('\nVendido en (descuento por perfume)');
+prueba('Vendido en 1350 un perfume de 1490: precio 1490, descuento 140, total 1350, sin sello por defecto', () => {
+  const c = calcularVenta([{ ref: 'B', cantidad: 1, vendido: 1350 }], M);
+  const l = c.lineas[0];
+  assert.deepEqual([l.precio, l.descuento, l.total, l.vendido, l.rebajado], [1490, 140, 1350, 1350, true]);
+  assert.deepEqual([c.subtotal, c.descuentos, c.total], [1490, 140, 1350]);
+  assert.equal(c.especial, true);
+  const v = armarVenta(c, { id: 'v1', metodo: 'Efectivo', cliente: null, recibido: 1350 });
+  assert.deepEqual([v.lineas[0].precio, v.lineas[0].descuento], [1490, 140]);
+});
+prueba('Con 2 unidades el descuento es por cada una', () => {
+  const l = calcularVenta([{ ref: 'B', cantidad: 2, vendido: 1350 }], M).lineas[0];
+  assert.deepEqual([l.descuento, l.total], [280, 2700]);
+});
+prueba('Si el vendido es mayor que el precio que toca, es un precio a mano sin descuento', () => {
+  const l = calcularVenta([{ ref: 'A', cantidad: 6, vendido: 1100 }], M).lineas[0];   // mayoreo: tocaba 985
+  assert.deepEqual([l.precio, l.descuento, l.manual, l.total], [1100, 0, true, 6600]);
+});
+prueba('rebaja(): descuento, %, ganancia y avisos', () => {
+  const r = rebaja({ normal: 1490, vendido: 1350, costo: 1047, mayor: 975 });
+  assert.deepEqual([r.descuento, Math.round(r.porcentaje * 1000) / 10, r.ganancia, r.avisos.length], [140, 9.4, 303, 0]);
+  assert.match(rebaja({ normal: 1490, vendido: 1000, costo: 1047, mayor: 975 }).avisos[0].texto, /Pierdes C\$47/);
+  assert.match(rebaja({ normal: 1490, vendido: 950, costo: 800, mayor: 975 }).avisos[0].texto, /mayorista \(C\$975\)/);
+  assert.equal(rebaja({ normal: 985, vendido: 950, costo: 800, mayor: 975, porMayor: true }).avisos.length, 0);
+  assert.equal(rebaja({ normal: 1490, vendido: 0 }).valido, false);
+});
+prueba('Atajos de descuento', () => {
+  assert.deepEqual(ATAJOS_DESCUENTO.map(a => a.aplicar(1490)), [1440, 1390, 1340, 1420, 1340]);
 });
 
 console.log(`\n${ok} pruebas correctas, ${fallos} fallidas.`);

@@ -1,5 +1,5 @@
 // MN Scents — Punto de venta (Android y PC). Trabaja directo con la hoja MNScents_claude.
-import { BANCOS, fmtCS, fmtUSD, redondear, titulo, nivelStock, coincide, calcularVenta, vuelto, billetesSugeridos, stockVisible, armarVenta, telWa, recibo, leerVinculo, nuevoId, norm } from './logica.js';
+import { BANCOS, fmtCS, fmtUSD, redondear, titulo, nivelStock, coincide, calcularVenta, vuelto, billetesSugeridos, stockVisible, armarVenta, telWa, recibo, leerVinculo, nuevoId, norm, rebaja, ATAJOS_DESCUENTO } from './logica.js';
 import { agruparVentas, ventasPendientes, tarjetaCliente, ajustesDe, rachaCliente, esPremio, TARJETA, reposicion, porReponer, listaCompra, PERIODOS, periodo, reporte, metaDelMes, hoyNica, fechaCorta, fechaDeDia, MESES } from './negocio.js';
 import { dibujarRecibo, aBlob, compartirRecibo, descargar } from './recibo-imagen.js';
 import { calcularEntrada, pedidoSugerido, skuValido, normSku, armarEntrada, usd05 } from './entradas.js';
@@ -326,7 +326,7 @@ function pintarCarrito() {
     </li>` : `<li class="linea">
       <span class="l-foto">${foto(l.producto, 80)}</span>
       <div class="l-info"><b>${esc(titulo(l.producto.nombre))}</b>
-        <button type="button" class="l-precio${l.manual ? ' manual' : ''}${l.mayorista ? ' mayor' : ''}" data-accion="editar-linea" data-ref="${esc(l.ref)}">${fmtCS(l.precio)} c/u${l.descuento ? ` · −${fmtCS(l.descuento)}` : ''}${ico('lapiz')}</button></div>
+        <button type="button" class="l-precio${l.rebajado ? ' rebajado' : l.manual ? ' manual' : ''}${l.mayorista ? ' mayor' : ''}" data-accion="editar-linea" data-ref="${esc(l.ref)}" aria-label="${l.rebajado ? `Vendido en ${fmtCS(l.vendido)} por unidad, descuento de ${fmtCS(l.descuento)}. Cambiar` : `${fmtCS(l.precio)} por unidad. Poner descuento`}">${l.rebajado ? `<s>${fmtCS(l.precio)}</s> <b>${fmtCS(l.vendido)}</b> c/u` : `${fmtCS(l.precio)} c/u`}<span class="l-desc">${ico('etiqueta')}${l.rebajado ? `−${fmtCS(l.descuento)}` : 'Descuento'}</span></button></div>
       <div class="paso"><button type="button" data-accion="menos" data-ref="${esc(l.ref)}" aria-label="Quitar uno">${ico(l.cantidad === 1 ? 'basura' : 'menos')}</button><span>${l.cantidad}</span><button type="button" data-accion="mas" data-ref="${esc(l.ref)}" aria-label="Agregar uno">${ico('mas')}</button></div>
       <b class="l-total">${fmtCS(l.total)}</b>
     </li>`).join('')}</ul>
@@ -350,20 +350,40 @@ function pintarBarraCobro() {
   b.classList.toggle('mayor', c.porMayor);
 }
 
-// editar precio / descuento de una línea
+// precio / descuento de una línea: "vendido en" (precio final por unidad) o cuánto se le rebaja a cada uno
 function abrirLinea(ref) {
   const it = S.carrito.find(i => i.ref === ref && !i.canje); const p = S.porRef.get(ref);
   if (!it || !p) return;
-  const l = calc().lineas.find(x => x.ref === ref && !x.canje);
-  $('.linea-editar').innerHTML = `<form data-form="linea" data-ref="${esc(ref)}" novalidate>
+  const c = calc(), l = c.lineas.find(x => x.ref === ref && !x.canje);
+  const normal = c.porMayor && p.mayor > 0 ? p.mayor : p.precio;          // lo que tocaba cobrar
+  const actual = l.rebajado || l.manual ? l.vendido : '';
+  $('.linea-editar').innerHTML = `<form data-form="linea" data-ref="${esc(ref)}" data-normal="${normal}" data-cant="${l.cantidad}" novalidate>
     <p class="le-nombre">${esc(titulo(p.nombre))} · ${l.cantidad} ${l.cantidad === 1 ? 'unidad' : 'unidades'}</p>
-    <p class="le-ayuda">Detalle ${fmtCS(p.precio)} · Mayorista ${p.mayor ? fmtCS(p.mayor) : '—'}</p>
-    <label class="campo"><span>Precio por unidad</span><span class="con-pre"><i>C$</i><input name="precio" type="text" inputmode="decimal" value="${it.precio || ''}" placeholder="${l.manual ? '' : l.precio}"></span></label>
-    <label class="campo"><span>Descuento total de esta línea <small>(opcional)</small></span><span class="con-pre"><i>C$</i><input name="descuento" type="text" inputmode="decimal" value="${it.descuento || ''}" placeholder="0"></span></label>
-    <div class="acciones"><button class="btn sec" type="button" data-accion="precio-auto" data-ref="${esc(ref)}">Precio automático</button><button class="btn pri" type="submit">Listo</button></div>
+    <p class="le-ayuda">Precio normal <b>${fmtCS(normal)}</b>${c.porMayor && p.mayor > 0 ? ' (mayorista)' : ''}${p.costo > 0 ? ` · te costó ${fmtCS(p.costo)}` : ''}</p>
+    <div class="le-atajos" role="group" aria-label="Descuentos rápidos">${ATAJOS_DESCUENTO.map(a => { const v = Math.max(0, a.aplicar(normal)); return `<button type="button" class="chip" data-accion="atajo-desc" data-v="${v}" aria-pressed="${Number(actual) === v}">${a.texto}</button>`; }).join('')}</div>
+    <div class="le-campos">
+      <label class="campo"><span>Vendido en <small>(c/u)</small></span><span class="con-pre grande"><i>C$</i><input name="vendido" type="text" inputmode="decimal" autocomplete="off" value="${actual}" placeholder="${normal}"></span></label>
+      <label class="campo"><span>Descuento <small>(c/u)</small></span><span class="con-pre"><i>C$</i><input name="rebaja" type="text" inputmode="decimal" autocomplete="off" value="${actual && normal > actual ? redondear(normal - actual) : ''}" placeholder="0"></span></label>
+    </div>
+    <div class="le-info" aria-live="polite"></div>
+    <div class="acciones"><button class="btn sec" type="button" data-accion="precio-auto" data-ref="${esc(ref)}">Sin descuento</button><button class="btn pri" type="submit">Listo</button></div>
     <button class="btn-texto peligro" type="button" data-accion="quitar-linea" data-ref="${esc(ref)}">Quitar de la venta</button>
   </form>`;
+  pintarRebaja();
   abrir($('#h-linea'));
+}
+function pintarRebaja() {
+  const f = $('form[data-form="linea"]'); if (!f) return;
+  const p = S.porRef.get(f.dataset.ref), normal = Number(f.dataset.normal), cant = Number(f.dataset.cant) || 1;
+  const vendido = leerMonto(f.vendido.value);
+  const r = rebaja({ normal, vendido, costo: p?.costo || 0, mayor: p?.mayor || 0, porMayor: calc().porMayor });
+  for (const b of $$('[data-accion="atajo-desc"]', f)) b.setAttribute('aria-pressed', String(Number(b.dataset.v) === vendido));
+  const info = $('.le-info', f);
+  if (!r.valido || (vendido === normal)) { info.innerHTML = ''; return; }
+  const lineas = [];
+  if (r.descuento > 0) lineas.push(`<p class="le-desc">${ico('etiqueta')}<span>Descuento de <b>${fmtCS(r.descuento)}</b> (${Math.round(r.porcentaje * 100)} %) por perfume${cant > 1 ? ` · <b>${fmtCS(r.descuento * cant)}</b> en total` : ''}</span></p>`);
+  if (r.ganancia !== null && r.ganancia >= 0) lineas.push(`<p class="le-gana"><span>Ganas <b>${fmtCS(r.ganancia)}</b> por perfume${cant > 1 ? ` · cobras ${fmtCS(vendido * cant)}` : ''}</span></p>`);
+  info.innerHTML = lineas.join('') + r.avisos.map(a => `<p class="le-aviso ${a.tipo}">${ico('aviso')}<span>${esc(a.texto)}</span></p>`).join('');
 }
 const leerMonto = v => { const n = Number(String(v ?? '').replace(/[^\d.]/g, '')); return n > 0 ? redondear(n) : 0; };
 
@@ -1150,7 +1170,8 @@ document.addEventListener('click', async e => {
     case 'abrir-carrito': if (matchMedia('(min-width: 1000px)').matches) $('.panel-carrito').scrollIntoView({ behavior: 'smooth' }); else abrir($('#h-carrito')); break;
     case 'cobrar': abrirCobro(); break;
     case 'editar-linea': abrirLinea(ref); break;
-    case 'precio-auto': { const it = S.carrito.find(i => i.ref === ref && !i.canje); if (it) { delete it.precio; delete it.descuento; } guardarCarrito(); pintarCarrito(); cerrar($('#h-linea')); break; }
+    case 'precio-auto': { const it = S.carrito.find(i => i.ref === ref && !i.canje); if (it) { delete it.precio; delete it.descuento; delete it.vendido; } guardarCarrito(); pintarCarrito(); cerrar($('#h-linea')); break; }
+    case 'atajo-desc': { const f = b.closest('form'); f.vendido.value = b.dataset.v; f.rebaja.value = redondear(Number(f.dataset.normal) - Number(b.dataset.v)) || ''; pintarRebaja(); break; }
     case 'quitar-linea': S.carrito = S.carrito.filter(i => i.ref !== ref || i.canje); guardarCarrito(); pintarVender(); pintarCarrito(); cerrar($('#h-linea')); break;
     case 'abrir-cliente': abrirCliente(); break;
     case 'abrir-premio': abrirPremio(); break;
@@ -1261,6 +1282,12 @@ document.addEventListener('input', e => {
     $('[data-accion="confirmar-venta"]').setAttribute('aria-disabled', String(v === null));
   }
   if (t.dataset.campo === 'aj-nota') S.ajuste.nota = t.value;
+  if (t.form?.dataset.form === 'linea' && (t.name === 'vendido' || t.name === 'rebaja')) {
+    const f = t.form, normal = Number(f.dataset.normal), n = leerMonto(t.value);
+    if (t.name === 'vendido') f.rebaja.value = n && n < normal ? redondear(normal - n) : '';
+    else f.vendido.value = n && n < normal ? redondear(normal - n) : '';
+    pintarRebaja();
+  }
   if (t.dataset.campo === 'en-q') { S.ent.q = t.value; const d = datosEnt(); pintarEntradas(); rellenarEnt(d); const q = $('[data-campo="en-q"]'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
   else if (t.closest('.en-form')) { S.ent.sucio = true; pintarCalculoEnt(); }
   if (t.name === 'nota' && t.closest('.sellos-form')) S.ajSellos.nota = t.value;
@@ -1283,9 +1310,9 @@ document.addEventListener('submit', async e => {
     }
     case 'linea': {
       const it = S.carrito.find(i => i.ref === f.dataset.ref); if (!it) return;
-      const pr = leerMonto(f.precio.value), ds = leerMonto(f.descuento.value);
-      if (pr) it.precio = pr; else delete it.precio;
-      if (ds) it.descuento = ds; else delete it.descuento;
+      const v = leerMonto(f.vendido.value);
+      delete it.precio; delete it.descuento;
+      if (v && v !== Number(f.dataset.normal)) it.vendido = v; else delete it.vendido;
       guardarCarrito(); pintarCarrito(); cerrar($('#h-linea')); break;
     }
     case 'cliente': {

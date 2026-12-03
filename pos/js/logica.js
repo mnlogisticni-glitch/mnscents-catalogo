@@ -32,7 +32,9 @@ export function coincide(p, q) {
 
 /**
  * Calcula la venta.
- * carrito: [{ref, cantidad, precio?(manual), descuento?, canje?}]  (canje = perfume gratis de la tarjeta: va a C$0 y no cuenta para mayoreo)
+ * carrito: [{ref, cantidad, vendido?, precio?(manual), descuento?, canje?}]  (canje = perfume gratis de la tarjeta: va a C$0 y no cuenta para mayoreo)
+ * vendido = precio final por unidad que se cobró ("vendido en 1350"): si es menor que el precio que tocaba, la diferencia
+ *           queda como descuento de la línea (así la hoja guarda precio, descuento y total); si es mayor, es un precio a mano.
  * productos: Map ref → producto {precio, mayor, ...}
  * opciones: { minimoMayor, forzarMayor }
  * Si la venta llega al mínimo (o se fuerza, p. ej. por racha), cada perfume va a su precio mayorista.
@@ -54,12 +56,16 @@ export function calcularVenta(carrito, productos, { minimoMayor = 6, forzarMayor
   const out = lineas.map(({ it, p, cantidad }) => {
     if (it.canje) return { ref: p.ref, producto: p, cantidad, precio: 0, manual: false, descuento: 0, total: 0, mayorista: false, canje: true, tipo: 'Canje' };
     const auto = porMayor && p.mayor > 0 ? p.mayor : p.precio;
-    const manual = Number(it.precio) > 0 ? redondear(it.precio) : null;
+    const vendido = Number(it.vendido) > 0 ? redondear(it.vendido) : null;
+    let manual = Number(it.precio) > 0 ? redondear(it.precio) : null;
+    if (vendido !== null && vendido >= auto) manual = vendido;
     const precio = manual ?? auto;
-    const descuento = Math.min(redondear(it.descuento), cantidad * precio);
+    const descuento = vendido !== null && vendido < auto
+      ? redondear((precio - vendido) * cantidad)
+      : Math.min(redondear(it.descuento), cantidad * precio);
     const total = redondear(cantidad * precio - descuento);
     subtotal += cantidad * precio; descuentos += descuento; detalleTotal += cantidad * p.precio;
-    return { ref: p.ref, producto: p, cantidad, precio, manual: manual !== null, descuento, total, mayorista: !manual && porMayor && p.mayor > 0, canje: false, tipo: porMayor ? 'Mayorista' : 'Detalle' };
+    return { ref: p.ref, producto: p, cantidad, precio, manual: manual !== null, descuento, total, vendido: redondear(total / cantidad), rebajado: descuento > 0, mayorista: !manual && porMayor && p.mayor > 0, canje: false, tipo: porMayor ? 'Mayorista' : 'Detalle' };
   });
   const total = redondear(subtotal - descuentos);
   return {
@@ -70,6 +76,30 @@ export function calcularVenta(carrito, productos, { minimoMayor = 6, forzarMayor
     ahorro: redondear(detalleTotal - subtotal + descuentos),
   };
 }
+
+/**
+ * Cómo queda un perfume si se vende en `vendido` (C$ por unidad) en vez de `normal` (el precio que tocaba).
+ * Devuelve el descuento por unidad y en %, la ganancia por unidad y avisos (pierdes, queda debajo del mayorista).
+ */
+export function rebaja({ normal, vendido, costo = 0, mayor = 0, porMayor = false }) {
+  const v = redondear(vendido), n = redondear(normal);
+  if (!(v > 0) || !(n > 0)) return { valido: false, descuento: 0, porcentaje: 0, ganancia: null, avisos: [] };
+  const descuento = redondear(Math.max(0, n - v));
+  const avisos = [];
+  if (costo > 0 && v < costo) avisos.push({ tipo: 'error', texto: `Pierdes ${fmtCS(redondear(costo - v))} por perfume: cuesta ${fmtCS(costo)}.` });
+  else if (!porMayor && mayor > 0 && v < mayor) avisos.push({ tipo: 'aviso', texto: `Queda más barato que tu precio mayorista (${fmtCS(mayor)}).` });
+  if (v > n) avisos.push({ tipo: 'info', texto: `Es más que el precio normal (${fmtCS(n)}): se cobra como precio a mano.` });
+  return { valido: true, descuento, porcentaje: n > 0 ? descuento / n : 0, ganancia: costo > 0 ? redondear(v - costo) : null, avisos };
+}
+
+// Atajos de descuento sobre el precio normal (resultado redondeado a C$10)
+export const ATAJOS_DESCUENTO = [
+  { id: 'c50', texto: '−C$50', aplicar: n => n - 50 },
+  { id: 'c100', texto: '−C$100', aplicar: n => n - 100 },
+  { id: 'c150', texto: '−C$150', aplicar: n => n - 150 },
+  { id: 'p5', texto: '−5 %', aplicar: n => Math.round(n * 0.95 / 10) * 10 },
+  { id: 'p10', texto: '−10 %', aplicar: n => Math.round(n * 0.9 / 10) * 10 },
+];
 
 // Vuelto en efectivo; null si lo recibido no alcanza
 export function vuelto(total, recibido) {
@@ -117,7 +147,8 @@ export function telWa(t) {
 export function recibo({ numero, fecha, calc, metodo, banco, recibido, cliente }) {
   const L = [`*MN Scents* · Recibo${numero ? ` de venta #${numero}` : ''}`, fecha, ''];
   if (cliente?.nombre) L.push(`Cliente: ${cliente.nombre}`, '');
-  for (const l of calc.lineas) L.push(l.canje ? `🎁 1 × ${titulo(l.producto.nombre)} — premio de tu tarjeta (gratis)` : `${l.cantidad} × ${titulo(l.producto.nombre)} — ${fmtCS(l.total)}`);
+  for (const l of calc.lineas) L.push(l.canje ? `🎁 1 × ${titulo(l.producto.nombre)} — premio de tu tarjeta (gratis)`
+    : `${l.cantidad} × ${titulo(l.producto.nombre)} — ${fmtCS(l.total)}${l.descuento > 0 ? ` (antes ${fmtCS(l.cantidad * l.precio)}, ahorras ${fmtCS(l.descuento)})` : ''}`);
   L.push('', `*Total: ${fmtCS(calc.total)}*`);
   L.push(`Pago: ${metodo === 'Efectivo' ? 'Efectivo' : `Transferencia ${banco}`}`);
   const v = metodo === 'Efectivo' ? vuelto(calc.total, recibido) : 0;
