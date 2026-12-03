@@ -417,6 +417,21 @@ prueba('Instalar: AH deja de leer la web (queda el valor), AL marca Sí a los qu
   ctx.posWebInstalar_(L, L.web);
   assert.equal(inv.celda(6, 38), 'No', 'repetir no cambia nada');
 });
+prueba('Web: sin unidades pero con compra en camino sale "Coming soon"; al llegar, "Disponible"', () => {
+  const L = conWeb(); const inv = L.hojas['Inventario'], com = L.hojas['Compras'], web = L.web;
+  inv.poner(4, 18, 0); web.poner(2, 12, 'Agotado');           // Mandarin Sky se agotó
+  let r = J(ctx.posWebSincronizar_(L, web, {}));
+  assert.equal(filaWeb(web, 2).estado, 'Agotado', 'sin compra pendiente sigue Agotado');
+  [DIA, 11, 'DUBAI', 'ARMAF MANDARIN SKY - 100ML (111)', 6, 740, '', '', '', '', '', 'En tránsito'].forEach((x, j) => com.poner(5, j + 1, x));
+  r = J(ctx.posWebSincronizar_(L, web, {}));
+  assert.equal(filaWeb(web, 2).estado, 'Coming soon'); assert.deepEqual(r.encamino, ['Mandarin Sky']); assert.ok(r.cambios >= 1);
+  web.poner(2, 12, 'Disponible');                              // la web lo tenía Disponible y se vendió la última
+  ctx.posWebSincronizar_(L, web, {}); assert.equal(filaWeb(web, 2).estado, 'Coming soon');
+  com.poner(5, 12, 'Cancelado'); r = J(ctx.posWebSincronizar_(L, web, {}));
+  assert.equal(filaWeb(web, 2).estado, 'Coming soon', 'Coming soon no se toca solo'); assert.deepEqual(r.encamino, []);
+  com.poner(5, 12, 'Recibido'); inv.poner(4, 18, 6); ctx.posWebSincronizar_(L, web, {});
+  assert.equal(filaWeb(web, 2).estado, 'Disponible');
+});
 const entradaNueva = (extra = {}) => ({ id: 'e-1', nuevo: true, sku: '6290171075288', marca: 'Afnan', nombre: '9pm Rebel', presentacion: '100ml', genero: 'Hombre', familia: 'Dulce/Gourmand',
   nombreWeb: '9PM Rebel', marcaWeb: 'Afnan', notas: 'Dulce · Frutal', descripcion: 'Nuevo de Afnan.',
   cantidad: 6, costo: 1012, envio: 50, aduana: 0, otros: 65.35, precio: 1890, mayor: 1300, proveedor: 'DUBAI', pedido: 9, llego: false, foto: { base64: 'AAAA' }, ...extra });

@@ -25,7 +25,7 @@ var POS = {
   MOTIVOS: ['Mal conteo', 'Pérdida o robo', 'Dañado', 'Regalo o muestra', 'Uso personal'],
   TIPOS: ['Detalle', 'Detalle sin sello', 'Mayorista', 'Canje'],   // columna "Tipo de venta" (W) de Ventas; "sin sello" = precio especial, no suma a la tarjeta
   PREMIO: /stallion\s*53/i,                     // el perfume gratis de la tarjeta se elige de esta línea
-  VERSION: 9,
+  VERSION: 10,
 };
 
 // Columnas (número, base 1)
@@ -999,6 +999,19 @@ function posWebEscribirFila_(web, w, r, datos) {
  * opciones.extras[sku] = { nombre, marca, presentacion, notas, descripcion, foto } para perfumes nuevos de la app.
  * opciones.cambios[sku] = { foto, notas, descripcion, mostrar } para un perfume que ya está en la web (lo pidió el dueño desde la app).
  */
+// Perfumes con una compra que todavía no llega (Pendiente, Confirmado, En tránsito o En aduana): { ref: unidades }
+function posEnCamino_(ss) {
+  var h = ss.getSheetByName('Compras'), out = {};
+  if (!h) return out;
+  var ult = posUltima_(h, WEB.C.PROD, WEB.FIN_COMPRAS);
+  if (ult < POS.PRIMERA) return out;
+  h.getRange(POS.PRIMERA, 1, ult - POS.PRIMERA + 1, WEB.C.ESTADO).getValues().forEach(function (f) {
+    var ref = String(f[WEB.C.PROD - 1] || ''), est = posClaveTexto_(f[WEB.C.ESTADO - 1]);
+    if (ref && /^(pendiente|confirmado|en transito|en aduana)$/.test(est) && posNum_(f[WEB.C.CANT - 1]) > 0) out[ref] = (out[ref] || 0) + posNum_(f[WEB.C.CANT - 1]);
+  });
+  return out;
+}
+
 function posWebSincronizar_(ss, web, opciones) {
   opciones = opciones || {};
   var extras = opciones.extras || {}, cambios = opciones.cambios || {};
@@ -1008,7 +1021,8 @@ function posWebSincronizar_(ss, web, opciones) {
   var nc = Math.min(inv.getMaxColumns(), WEB.PUBLICAR);
   var vals = inv.getRange(POS.PRIMERA, 1, POS.FIN_INV - POS.PRIMERA + 1, nc).getValues();
   var w = posWebLeer_(web), col = w.col;
-  var res = { agregados: [], precios: [], disponibles: [], fotos: [], pendientes: [], cambios: 0 };
+  var res = { agregados: [], precios: [], disponibles: [], encamino: [], fotos: [], pendientes: [], cambios: 0 };
+  var enCamino = posEnCamino_(ss);
 
   var cuenta = {};
   vals.forEach(function (f) { var s = posSku_(f[I.SKU - 1]); if (s && String(f[I.NOMBRE - 1]).trim()) cuenta[s] = (cuenta[s] || 0) + 1; });
@@ -1045,6 +1059,8 @@ function posWebSincronizar_(ss, web, opciones) {
       if (mayor > 0 && Math.abs(posNum_(fw[col.precio_mayor_cs]) - mayor) >= 0.5) { cambio.precio_mayor_cs = mayor; cambio.precio_mayor_usd = posUsd_(mayor, tc); }
       if (Object.keys(cambio).length) res.precios.push({ nombre: String(fw[col.nombre]), antes: [posNum_(fw[col.precio_detalle_cs]), posNum_(fw[col.precio_mayor_cs])], ahora: [precio || posNum_(fw[col.precio_detalle_cs]), mayor || posNum_(fw[col.precio_mayor_cs])] });
       if (/^(coming|agotad)/i.test(String(fw[col.estado]).trim()) && stock > 0) { cambio.estado = 'Disponible'; res.disponibles.push(String(fw[col.nombre])); }
+      // sin unidades pero con una compra en camino: "Coming soon" en vez de "Agotado"
+      else if (stock <= 0 && enCamino[String(f[I.REF - 1])] && /^(agotad|disponible)/i.test(String(fw[col.estado]).trim())) { cambio.estado = 'Coming soon'; res.encamino.push(String(fw[col.nombre])); }
       var pedido = cambios[sku];
       if (pedido) {
         if (pedido.foto) { cambio.foto = pedido.foto; res.fotos.push(String(fw[col.nombre])); }
@@ -1074,7 +1090,7 @@ function posWebSincronizar_(ss, web, opciones) {
       presentacion: posTexto_(x.presentacion, 60) || posPresentacion_(f[I.PRES - 1]),
       notas: posTexto_(x.notas, 200), descripcion: posTexto_(x.descripcion, 600),
       precio_detalle_cs: precio, precio_detalle_usd: posUsd_(precio, tc), precio_mayor_cs: mayor, precio_mayor_usd: posUsd_(mayor, tc),
-      estado: stock > 0 ? 'Disponible' : (x.estado === 'Agotado' ? 'Agotado' : 'Coming soon'), foto: posTexto_(x.foto, 120), mostrar: 'Sí', orden: maxOrden[catalogo],
+      estado: stock > 0 ? 'Disponible' : enCamino[String(f[I.REF - 1])] ? 'Coming soon' : (x.estado === 'Agotado' ? 'Agotado' : 'Coming soon'), foto: posTexto_(x.foto, 120), mostrar: 'Sí', orden: maxOrden[catalogo],
       sku_inventario: /^\d{1,15}$/.test(sku) ? Number(sku) : sku,
     };
     if ('etiqueta' in col) datos.etiqueta = '';
