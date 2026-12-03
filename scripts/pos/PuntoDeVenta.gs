@@ -25,7 +25,7 @@ var POS = {
   MOTIVOS: ['Mal conteo', 'Pérdida o robo', 'Dañado', 'Regalo o muestra', 'Uso personal'],
   TIPOS: ['Detalle', 'Detalle sin sello', 'Mayorista', 'Canje'],   // columna "Tipo de venta" (W) de Ventas; "sin sello" = precio especial, no suma a la tarjeta
   PREMIO: /stallion\s*53/i,                     // el perfume gratis de la tarjeta se elige de esta línea
-  VERSION: 10,
+  VERSION: 11,
 };
 
 // Columnas (número, base 1)
@@ -47,6 +47,8 @@ function onOpen() {
     .addItem('Conectar con la hoja de la web', 'posWebConectar')
     .addItem('Enviar perfumes nuevos y precios a la web ahora', 'posWebMenuSincronizar')
     .addItem('Conectar GitHub (fotos y publicar al instante)', 'posGithubConectar')
+    .addSeparator()
+    .addItem('Cambiar el código (SKU) de un perfume', 'posMenuCambiarSku')
     .addSeparator()
     .addItem('Cambiar la dirección de la app web', 'posCambiarDireccion')
     .addItem('Cambiar la clave (desvincula todos)', 'posCambiarClave')
@@ -1414,6 +1416,67 @@ function posCorregirCompra_(ss, c, ahora) {
     } catch (e) { resultado.avisos.push('La web se pondrá al día sola en menos de una hora.'); }
   }
   return resultado;
+}
+
+// ======================================================================
+// Cambiar el código (SKU) de un perfume sin perder su historial
+// La "Referencia" (Inventario W) lleva el código entre paréntesis y es la que usan Compras, Ventas y Ajustes:
+// al cambiar el código se cambia también en esas hojas y en la hoja de la web (sku_inventario).
+// ======================================================================
+function posCambiarSku_(ss, viejo, nuevo) {
+  var sv = posSku_(viejo), sn = posTexto_(nuevo, 30).replace(/\.0+$/, '');
+  if (!sv) throw new Error('Falta el código actual.');
+  if (!/^[0-9A-Za-z][0-9A-Za-z.-]{0,29}$/.test(sn)) throw new Error('El código nuevo solo puede tener números, letras, puntos o guiones (sin espacios).');
+  var inv = posHoja_(ss, POS.INV), n = POS.FIN_INV - POS.PRIMERA + 1;
+  var vals = inv.getRange(POS.PRIMERA, 1, n, I.REF).getValues(), fila = 0;
+  for (var i = 0; i < n; i++) {
+    var s = posSku_(vals[i][I.SKU - 1]);
+    if (!s || !String(vals[i][I.NOMBRE - 1]).trim()) continue;
+    if (s === sv && !fila) fila = POS.PRIMERA + i;
+    else if (s === sn) throw new Error('El código ' + sn + ' ya es de ' + posBonito_(vals[i][I.MARCA - 1]) + ' ' + posBonito_(vals[i][I.NOMBRE - 1]) + '.');
+  }
+  if (!fila) throw new Error('No encuentro un perfume con el código ' + sv + ' en el Inventario.');
+  if (sv === sn) throw new Error('Es el mismo código.');
+  var f = vals[fila - POS.PRIMERA];
+  var refVieja = String(f[I.REF - 1]);
+  var refNueva = String(f[I.MARCA - 1]) + ' ' + String(f[I.NOMBRE - 1]) + ' - ' + String(f[I.PRES - 1]) + ' (' + sn + ')';
+  // número (como los demás) salvo que empiece con 0, para no perder el cero
+  var celda = inv.getRange(fila, I.SKU);
+  if (/^[1-9]\d{0,14}$/.test(sn)) celda.setValue(Number(sn));
+  else celda.setNumberFormat('@').setValue(sn);
+  var w = inv.getRange(fila, I.REF);
+  if (!w.getFormula()) w.setValue(refNueva);
+  var cambiar = function (nombre, col, fin) {
+    var h = ss.getSheetByName(nombre); if (!h) return 0;
+    var r = h.getRange(POS.PRIMERA, col, fin - POS.PRIMERA + 1, 1), v = r.getValues(), k = 0;
+    for (var j = 0; j < v.length; j++) if (String(v[j][0]) === refVieja && refVieja) { h.getRange(POS.PRIMERA + j, col).setValue(refNueva); k++; }
+    return k;
+  };
+  var res = { fila: fila, refVieja: refVieja, refNueva: refNueva,
+    compras: cambiar('Compras', WEB.C.PROD, WEB.FIN_COMPRAS), ventas: cambiar(POS.VENTAS, V.PRODUCTO, POS.FIN_VENTAS), ajustes: cambiar(POS.AJ, 2, POS.FIN_AJ), web: false };
+  if (PropertiesService.getScriptProperties().getProperty('WEB_ID')) {
+    var web = posWebHoja_(), wl = posWebLeer_(web), rw = wl.porSku[sv];
+    if (rw) { posWebEscribirFila_(web, wl, rw, { sku_inventario: /^[1-9]\d{0,14}$/.test(sn) ? Number(sn) : sn }); res.web = true; }
+  }
+  try { posRecalcularCostos_(ss); } catch (e) { Logger.log('Costos: ' + e); }
+  return res;
+}
+function posMenuCambiarSku() {
+  var ui = SpreadsheetApp.getUi();
+  var a = ui.prompt('Cambiar el código (SKU)', 'Código ACTUAL del perfume (columna A del Inventario):', ui.ButtonSet.OK_CANCEL);
+  if (a.getSelectedButton() !== ui.Button.OK) return;
+  var b = ui.prompt('Cambiar el código (SKU)', 'Código NUEVO (el del código de barras de la caja):', ui.ButtonSet.OK_CANCEL);
+  if (b.getSelectedButton() !== ui.Button.OK) return;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  POS_TZ = ss.getSpreadsheetTimeZone() || POS_TZ;
+  var lock = LockService.getScriptLock(); lock.waitLock(30000);
+  try {
+    var r = posCambiarSku_(ss, a.getResponseText(), b.getResponseText());
+    var pub = false;
+    if (r.web) { try { pub = posGithubPublicar_([]); } catch (e) {} }
+    ui.alert('Código cambiado', r.refNueva + '\n\nSe actualizó en: Inventario, ' + r.compras + ' compra(s), ' + r.ventas + ' venta(s), ' + r.ajustes + ' ajuste(s)' + (r.web ? ' y la hoja de la web' + (pub ? ' (la página se actualiza en unos minutos)' : '') : '') + '.', ui.ButtonSet.OK);
+  } catch (e) { ui.alert('No se cambió', e.message || String(e), ui.ButtonSet.OK); }
+  finally { lock.releaseLock(); }
 }
 
 // ---------------- menús y disparador ----------------

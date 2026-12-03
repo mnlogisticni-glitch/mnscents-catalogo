@@ -592,6 +592,24 @@ prueba('Corregir: también cambia el precio al detalle y por mayor (Inventario y
   const r3 = crudo(L, { accion: 'compra', id: 'p-3', compra: { ...base, cantidad: 5, precio: 1590, mayor: 1050 } }, AHORA).resultado;
   assert.deepEqual(J(r3.hechos), ['cantidad'], 'precios iguales no cuentan');
 });
+prueba('Cambiar el código (SKU): Inventario, Compras, Ventas, Ajustes y web, sin perder historial', () => {
+  const L = conWeb(); const inv = L.hojas['Inventario'], com = L.hojas['Compras'], web = L.web;
+  const ven = L.hojas['Ventas'];
+  ven.poner(5, 1, DIA); ven.poner(5, 6, 'AFNAN 9PM - 100ML (222)'); ven.poner(5, 7, 1);
+  const r = J(ctx.posCambiarSku_(L, '222', '6290171002338'));
+  assert.equal(inv.celda(5, 1), 6290171002338); assert.equal(inv.celda(5, 23), 'AFNAN 9PM - 100ML (6290171002338)');
+  assert.equal(com.celda(4, 4), 'AFNAN 9PM - 100ML (6290171002338)'); assert.equal(ven.celda(5, 6), 'AFNAN 9PM - 100ML (6290171002338)');
+  assert.deepEqual([r.compras, r.ventas, r.web], [1, 1, true]);
+  assert.equal(filaWeb(web, 3).sku_inventario, 6290171002338);
+  assert.equal(J(ctx.posWebSincronizar_(L, web, {})).agregados.length, 1, 'no duplica en la web (solo agrega el 333 que faltaba)');
+  // un código con espacio o con 0 adelante
+  inv.poner(4, 1, '629519980 5022');
+  ctx.posCambiarSku_(L, '629519980 5022', '0316555');
+  assert.equal(inv.celda(4, 1), '0316555', 'el 0 de adelante se conserva');
+  assert.throws(() => ctx.posCambiarSku_(L, '0316555', '6290171002338'), /ya es de Afnan 9pm/i);
+  assert.throws(() => ctx.posCambiarSku_(L, '999', '123'), /No encuentro/);
+  assert.throws(() => ctx.posCambiarSku_(L, '0316555', '12 34'), /sin espacios/);
+});
 prueba('Corregir: protege contra filas movidas y datos malos', () => {
   const L = conEntrada();
   const ok = { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, estado: 'Recibido', dia: DIA };
