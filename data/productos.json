@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-02T04:13:17.747Z",
+ "actualizado": "2026-12-03T04:46:21.964Z",
  "productos": [
   {
    "id": "H01",
@@ -55,11 +55,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 7,
+   "existencias": 6,
    "etiqueta": null,
    "foto": "khamrah-qahwa.webp",
    "orden": 2,
-   "top": 3,
+   "top": 2,
    "sku": "6290360593661"
   },
   {
@@ -207,7 +207,7 @@
    "etiqueta": null,
    "foto": "nautica-voyage.webp",
    "orden": 7,
-   "top": 1,
+   "top": 3,
    "sku": "31655531908"
   },
   {
@@ -264,11 +264,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 6,
+   "existencias": 5,
    "etiqueta": null,
    "foto": "9am-dive.webp",
    "orden": 9,
-   "top": 2,
+   "top": 1,
    "sku": "6290171072836"
   },
   {
@@ -384,7 +384,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 2,
+   "existencias": 1,
    "etiqueta": null,
    "foto": "mandarin-sky-elixir.webp",
    "orden": 13,
@@ -474,7 +474,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 3,
+   "existencias": 2,
    "etiqueta": null,
    "foto": "club-de-nuit-iconic.webp",
    "orden": 16,
@@ -533,7 +533,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 3,
+   "existencias": 2,
    "etiqueta": null,
    "foto": "afnan-9-pm-elixir-img.webp",
    "orden": 18,
@@ -651,10 +651,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 4,
+   "existencias": 3,
    "etiqueta": null,
    "foto": "donna-intense.webp",
    "orden": 2,
+   "top": 3,
    "sku": "6294021908146"
   },
   {
@@ -708,8 +709,8 @@
      "usd": 25.4
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "odyssey-candee.webp",
    "orden": 4,
