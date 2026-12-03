@@ -78,3 +78,50 @@ export function armarEntrada({ id, nuevo, producto, form, calculo }) {
     nombreWeb: t(form.nombre), marcaWeb: t(form.marca), presentacionWeb: t(form.presentacionWeb), notas: t(form.notas), descripcion: t(form.descripcion),
   };
 }
+
+// ---------------------------------------------------------------- Corregir una entrada ya guardada (fila de Compras)
+export const ESTADOS_COMPRA = ['Pendiente', 'Confirmado', 'En tránsito', 'En aduana', 'Recibido'];
+const BASE_DIA = Date.UTC(1899, 11, 30);
+// número de día de la hoja ↔ "2026-12-03" (para <input type="date">)
+export const diaAIso = dia => (dia > 0 ? new Date(BASE_DIA + dia * 864e5).toISOString().slice(0, 10) : '');
+export const isoADia = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); return m ? Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - BASE_DIA) / 864e5) : 0; };
+
+// La hoja guarda los gastos por unidad; el formulario los muestra como total de las unidades (igual que al registrar la entrada).
+export function formDesdeCompra(c) {
+  const cant = Math.round(num(c.cantidad));
+  return {
+    cantidad: cant || '', costo: r2(c.costo) || '',
+    envio: r2(num(c.envio) * cant) || '', aduana: r2(num(c.aduana) * cant) || '', otros: r2(num(c.otros) * cant) || '',
+    proveedor: c.proveedor || '', pedido: c.pedido || '',
+    estado: c.estado === 'Cancelado' ? 'En tránsito' : (ESTADOS_COMPRA.includes(c.estado) ? c.estado : 'En tránsito'),
+    fecha: diaAIso(c.dia), recibido: diaAIso(c.recibido || c.dia),   // sin fecha de llegada, la hoja usa la de compra
+  };
+}
+
+// Lo que se manda a la hoja para corregir la fila (los gastos vuelven a ir por unidad, en C$)
+export function armarCorreccion({ compra, form, calculo }) {
+  const t = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+  const out = {
+    fila: compra.fila, ref: compra.ref, cantidad: calculo.cantidad,
+    costo: calculo.unidad.costo, envio: calculo.unidad.envio, aduana: calculo.unidad.aduana, otros: calculo.unidad.otros,
+    estado: form.estado, dia: isoADia(form.fecha) || compra.dia || '', pedido: Math.round(num(form.pedido)) || '', proveedor: t(form.proveedor),
+  };
+  if (form.estado === 'Recibido') out.recibido = isoADia(form.recibido) || '';
+  return out;
+}
+
+// Qué cambia respecto a lo guardado (para avisar antes de guardar)
+export function cambiosCompra(compra, envio) {
+  const igual = (a, b) => Math.abs(num(a) - num(b)) < 0.005;
+  const c = [];
+  if (!igual(compra.cantidad, envio.cantidad)) c.push(`cantidad ${num(compra.cantidad)} → ${envio.cantidad}`);
+  if (!igual(compra.costo, envio.costo)) c.push('precio por unidad');
+  if (!igual(compra.envio, envio.envio) || !igual(compra.aduana, envio.aduana) || !igual(compra.otros, envio.otros)) c.push('gastos');
+  if (compra.estado !== envio.estado) c.push(`estado: ${envio.estado}`);
+  if (String(compra.pedido || '') !== String(envio.pedido || '')) c.push('número de pedido');
+  if (t2(compra.proveedor) !== t2(envio.proveedor)) c.push('proveedor');
+  if (envio.dia && compra.dia && envio.dia !== compra.dia) c.push('fecha de compra');
+  if (envio.estado === 'Recibido' && compra.estado === 'Recibido' && envio.recibido && envio.recibido !== (compra.recibido || compra.dia)) c.push('fecha de llegada');
+  return c;
+}
+const t2 = s => String(s ?? '').trim();

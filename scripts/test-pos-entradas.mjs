@@ -1,6 +1,6 @@
 // Pruebas del cálculo de entradas (pos/js/entradas.js). Uso: node scripts/test-pos-entradas.mjs
 import assert from 'node:assert/strict';
-import { calcularEntrada, pedidoSugerido, skuValido, armarEntrada, usd05 } from '../pos/js/entradas.js';
+import { calcularEntrada, pedidoSugerido, skuValido, armarEntrada, usd05, formDesdeCompra, armarCorreccion, cambiosCompra, diaAIso, isoADia } from '../pos/js/entradas.js';
 
 let ok = 0, fallos = 0;
 const prueba = (n, fn) => { try { fn(); ok++; console.log('  ✓ ' + n); } catch (e) { fallos++; console.log('  ✗ ' + n + '\n    ' + e.message.split('\n').slice(0, 6).join('\n    ')); } };
@@ -54,6 +54,26 @@ prueba('Arma lo que se manda a la hoja (nuevo y existente)', () => {
   const e = armarEntrada({ id: 'e2', nuevo: false, producto: { ref: 'AFNAN 9PM - 100ML (222)' }, form: { llego: true }, calculo: c });
   assert.equal(e.ref, 'AFNAN 9PM - 100ML (222)'); assert.equal(e.llego, true); assert.equal(e.sku, undefined);
   assert.equal(usd05(1390, 36.8), 37.75);
+});
+
+console.log('\nCorregir una entrada');
+const compra = { fila: 43, ref: 'FRENCH AVENUE VULCAN FEU - 100ML (6290360378053)', dia: 46359, recibido: 46359, cantidad: 6, costo: 1027, envio: 0, aduana: 0, otros: 106.98, estado: 'Recibido', pedido: 10, proveedor: 'DUBAI' };
+prueba('Fechas: día de la hoja ↔ AAAA-MM-DD', () => {
+  assert.equal(diaAIso(46359), '2026-12-03'); assert.equal(isoADia('2026-12-03'), 46359); assert.equal(diaAIso(null), ''); assert.equal(isoADia('x'), 0);
+});
+prueba('El formulario muestra los gastos como total de las unidades (como al registrarla)', () => {
+  const f = formDesdeCompra(compra);
+  assert.deepEqual([f.cantidad, f.costo, f.envio, f.otros, f.estado, f.fecha, f.recibido, f.pedido], [6, 1027, '', 641.88, 'Recibido', '2026-12-03', '2026-12-03', 10]);
+  assert.equal(formDesdeCompra({ ...compra, estado: 'Cancelado' }).estado, 'En tránsito');
+});
+prueba('Sin tocar nada no hay cambios; corregir costo y "todavía no llegó" se detecta y vuelve por unidad', () => {
+  const f = formDesdeCompra(compra);
+  const sin = armarCorreccion({ compra, form: f, calculo: calcularEntrada({ ...f, moneda: 'CS', tc: 36.8 }) });
+  assert.deepEqual(cambiosCompra(compra, sin), []);
+  const f2 = { ...f, costo: '1026.72', otros: '427.92', cantidad: '4', estado: 'En tránsito' };
+  const e = armarCorreccion({ compra, form: f2, calculo: calcularEntrada({ ...f2, moneda: 'CS', tc: 36.8 }) });
+  assert.deepEqual([e.fila, e.cantidad, e.costo, e.otros, e.estado, e.dia, e.recibido], [43, 4, 1026.72, 106.98, 'En tránsito', 46359, undefined]);
+  assert.deepEqual(cambiosCompra(compra, e), ['cantidad 6 → 4', 'precio por unidad', 'estado: En tránsito']);
 });
 
 console.log(`\n${ok} pruebas correctas, ${fallos} fallidas.`);

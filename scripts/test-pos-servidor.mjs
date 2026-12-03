@@ -519,5 +519,63 @@ prueba('Estado: cada perfume dice si se publica en la web', () => {
   assert.deepEqual(J(e.productos.map(p => p.publicar)), [true, false, true]);
 });
 
+console.log('\nCorregir o anular una entrada (fila de Compras)');
+let nEnt = 0;
+const conEntrada = (llego = true) => {
+  const L = conWeb(), id = 'c-0-' + (++nEnt);
+  crudo(L, { accion: 'entrada', id, entrada: { id, nuevo: false, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, envio: 0, aduana: 0, otros: 107, precio: 1490, mayor: 975, proveedor: 'DUBAI', pedido: 10, llego, foto: null } }, AHORA);
+  llamadas.length = 0;
+  return L;
+};
+prueba('Estado: lista las compras recientes, la última primero, con su fila', () => {
+  const L = conEntrada();
+  const e = atender(L, { accion: 'estado' }, AHORA);
+  assert.equal(e.compras[0].fila, 5);
+  assert.deepEqual(J([e.compras[0].ref, e.compras[0].cantidad, e.compras[0].costo, e.compras[0].otros, e.compras[0].estado, e.compras[0].recibido, e.compras[0].pedido, e.compras[0].proveedor, e.compras[0].dia]),
+    ['AFNAN 9PM - 100ML (222)', 6, 1027, 107, 'Recibido', DIA, 10, 'DUBAI', DIA]);
+  assert.equal(e.compras.length, 2); assert.equal(e.compras[1].fila, 4);
+});
+prueba('Corregir: cambia la misma fila (cantidad, costo, gastos y "todavía no llegó"), sin crear otra compra', () => {
+  const L = conEntrada(); const com = L.hojas['Compras'];
+  com.f['5,7'] = '=E5*F5';
+  const r = crudo(L, { accion: 'compra', id: 'c-1', compra: { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 4, costo: 1026.72, envio: 0, aduana: 0, otros: 106.98, estado: 'En tránsito', dia: DIA, pedido: 10, proveedor: 'DUBAI' } }, AHORA).resultado;
+  assert.deepEqual([com.celda(5, 5), com.celda(5, 6), com.celda(5, 10), com.celda(5, 12), com.celda(5, 14)], [4, 1026.72, 106.98, 'En tránsito', '']);
+  assert.equal(com.celda(6, 4), '', 'no hay fila nueva');
+  assert.equal(com.f['5,7'], '=E5*F5', 'la fórmula de la fila sigue');
+  assert.deepEqual(J(r.hechos), ['cantidad', 'precio por unidad', 'otros gastos', 'estado: En tránsito']);
+  assert.deepEqual([r.antes, r.ahora], ['Recibido', 'En tránsito']);
+});
+prueba('Corregir: marcar que llegó pone la fecha de llegada; sin cambios no escribe nada', () => {
+  const L = conEntrada(false); const com = L.hojas['Compras'];
+  const base = { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, envio: 0, aduana: 0, otros: 107, dia: DIA, pedido: 10, proveedor: 'DUBAI' };
+  let r = crudo(L, { accion: 'compra', id: 'c-2', compra: { ...base, estado: 'En tránsito' } }, AHORA).resultado;
+  assert.deepEqual(J(r.hechos), []);
+  r = crudo(L, { accion: 'compra', id: 'c-3', compra: { ...base, estado: 'Recibido', recibido: DIA } }, AHORA).resultado;
+  assert.deepEqual([com.celda(5, 12), com.celda(5, 14)], ['Recibido', DIA]);
+  assert.equal(com.fmt['5,14'], com.fmt['4,1'] || 'General', 'mismo formato de fecha que la hoja');
+  assert.deepEqual(J(r.hechos), ['estado: Recibido']);
+});
+prueba('Anular: queda "Cancelado" (no cuenta) y se puede reactivar', () => {
+  const L = conEntrada(); const com = L.hojas['Compras'];
+  let r = crudo(L, { accion: 'compra', id: 'c-4', compra: { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', anular: true } }, AHORA).resultado;
+  assert.equal(com.celda(5, 12), 'Cancelado'); assert.equal(com.celda(5, 5), 6, 'los datos quedan');
+  assert.deepEqual(J(r.hechos), ['anulada']);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'c-5', compra: { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', anular: true } }, AHORA), /ya estaba anulada/);
+  r = crudo(L, { accion: 'compra', id: 'c-6', compra: { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, otros: 107, estado: 'Recibido', dia: DIA, pedido: 10, proveedor: 'DUBAI' } }, AHORA).resultado;
+  assert.equal(com.celda(5, 12), 'Recibido'); assert.deepEqual(J(r.hechos), ['reactivada (Recibido)']);
+});
+prueba('Corregir: protege contra filas movidas y datos malos', () => {
+  const L = conEntrada();
+  const ok = { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, estado: 'Recibido', dia: DIA };
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v1', compra: { ...ok, ref: 'OTRO' } }, AHORA), /cambió desde que abriste/);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v2', compra: { ...ok, fila: 2 } }, AHORA), /no está en la hoja Compras/);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v3', compra: { ...ok, cantidad: 0 } }, AHORA), /cantidad/);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v4', compra: { ...ok, costo: 0 } }, AHORA), /te costó/);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v5', compra: { ...ok, estado: 'Cancelado' } }, AHORA), /estado/);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v6', compra: { ...ok, dia: DIA + 5 } }, AHORA), /futura/);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v7', compra: { ...ok, recibido: DIA - 3, dia: DIA } }, AHORA), /antes de la compra/);
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'v8', compra: { ...ok, envio: -5 } }, AHORA), /negativos/);
+});
+
 console.log(`\n${ok} pruebas correctas, ${fallos} fallidas.`);
 process.exit(fallos ? 1 : 0);

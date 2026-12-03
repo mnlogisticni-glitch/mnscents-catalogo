@@ -25,7 +25,7 @@ var POS = {
   MOTIVOS: ['Mal conteo', 'Pérdida o robo', 'Dañado', 'Regalo o muestra', 'Uso personal'],
   TIPOS: ['Detalle', 'Detalle sin sello', 'Mayorista', 'Canje'],   // columna "Tipo de venta" (W) de Ventas; "sin sello" = precio especial, no suma a la tarjeta
   PREMIO: /stallion\s*53/i,                     // el perfume gratis de la tarjeta se elige de esta línea
-  VERSION: 7,
+  VERSION: 8,
 };
 
 // Columnas (número, base 1)
@@ -161,10 +161,11 @@ function posAtender_(ss, req, ahora) {
     else if (a === 'sellos') r = posSellos_(ss, req.sellos, ahora);
     else if (a === 'entrada') r = posEntrada_(ss, req.entrada, ahora);
     else if (a === 'editar') r = posEditar_(ss, req.editar, ahora);
+    else if (a === 'compra') r = posCorregirCompra_(ss, req.compra, ahora);
     else throw new Error('Acción desconocida.');
     if (idOp) cache.put('pos:' + idOp, JSON.stringify(r || {}), 21600);
     // el costo del día queda guardado en la venta o el ajuste (si falla, la venta igual quedó)
-    if (a === 'venta' || a === 'anular' || a === 'ajuste' || a === 'entrada' || a === 'editar') { try { posRecalcularCostos_(ss); } catch (e) { Logger.log('Costos: ' + e); } }
+    if (a === 'venta' || a === 'anular' || a === 'ajuste' || a === 'entrada' || a === 'editar' || a === 'compra') { try { posRecalcularCostos_(ss); } catch (e) { Logger.log('Costos: ' + e); } }
     // Se responde enseguida: la hoja recalcula sus fórmulas después y la app pide el estado aparte.
     return { ok: true, version: POS.VERSION, resultado: r };
   } finally { lock.releaseLock(); }
@@ -401,6 +402,7 @@ function posEstado_(ss, ahora) {
     historial: posHistorial_(filas, productos),
     fidelidad: posFidelidad_(ss),
     web: posWebResumen_(),
+    compras: posCompras_(ss),
   };
 }
 
@@ -1278,6 +1280,102 @@ function posEditar_(ss, ed, ahora) {
       if (res.cambios || foto) resultado.publicado = posGithubPublicar_(res.agregados.map(function (a) { return a.id; }));
     } catch (e) { avisos.push('No pude actualizar la hoja de la web (' + (e.message || e) + '). Se intentará sola en unos minutos.'); }
   } else avisos.push('La hoja de la web no está conectada.');
+  return resultado;
+}
+
+// ======================================================================
+// Corregir o anular una entrada ya guardada (una fila de Compras)
+// ======================================================================
+var COMPRA_ESTADOS = ['Pendiente', 'Confirmado', 'En tránsito', 'En aduana', 'Recibido', 'Cancelado'];
+
+// Las últimas filas de Compras, la más reciente primero (para la lista "Corregir" de Entradas)
+function posCompras_(ss, max) {
+  var h = ss.getSheetByName('Compras');
+  if (!h) return [];
+  var ult = posUltima_(h, WEB.C.PROD, WEB.FIN_COMPRAS);
+  if (ult < POS.PRIMERA) return [];
+  var v = h.getRange(POS.PRIMERA, 1, ult - POS.PRIMERA + 1, WEB.C.RECIBIDO).getValues();
+  var out = [], r2 = function (n) { return Math.round(posNum_(n) * 100) / 100; };
+  for (var i = v.length - 1; i >= 0 && out.length < (max || 40); i--) {
+    var f = v[i];
+    if (!f[WEB.C.PROD - 1]) continue;
+    out.push({
+      fila: POS.PRIMERA + i, dia: posDia_(f[WEB.C.FECHA - 1]), pedido: posNum_(f[WEB.C.PEDIDO - 1]) || '', proveedor: posTexto_(f[WEB.C.PROV - 1], 60),
+      ref: String(f[WEB.C.PROD - 1]), cantidad: posNum_(f[WEB.C.CANT - 1]), costo: r2(f[WEB.C.PRECIO - 1]),
+      envio: r2(f[WEB.C.ENVIO - 1]), aduana: r2(f[WEB.C.ADUANA - 1]), otros: r2(f[WEB.C.OTROS - 1]),
+      estado: posTexto_(f[WEB.C.ESTADO - 1], 30), recibido: posDia_(f[WEB.C.RECIBIDO - 1]),
+    });
+  }
+  return out;
+}
+
+/**
+ * compra = { fila, ref, anular: true }  → la marca "Cancelado" (no cuenta en stock ni en costos)
+ * compra = { fila, ref, cantidad, costo, envio, aduana, otros (C$ por unidad), estado, dia, recibido, pedido, proveedor }
+ * Solo escribe las celdas que cambian; las fórmulas de la fila (G, K, O, P) no se tocan.
+ */
+function posCorregirCompra_(ss, c, ahora) {
+  if (!c) throw new Error('Faltan los datos de la corrección.');
+  var fila = Math.round(posNum_(c.fila));
+  if (fila < POS.PRIMERA || fila > WEB.FIN_COMPRAS) throw new Error('Esa entrada no está en la hoja Compras.');
+  var com = posHoja_(ss, 'Compras');
+  var f = com.getRange(fila, 1, 1, WEB.C.RECIBIDO).getValues()[0];
+  if (!f[WEB.C.PROD - 1] || String(f[WEB.C.PROD - 1]) !== String(c.ref)) throw new Error('Esa fila de Compras cambió desde que abriste la app. Toca Actualizar y vuelve a intentarlo.');
+  var antes = posTexto_(f[WEB.C.ESTADO - 1], 30), hechos = [];
+  var r2 = function (n) { return Math.round(posNum_(n) * 100) / 100; };
+  var hoy = Math.floor(posSerie_(posHoyNica_(ahora)));
+  var formato = com.getRange(POS.PRIMERA, 1).getNumberFormat();
+  var poner = function (col, valor, texto) {
+    var viejo = f[col - 1];
+    var igual = (valor === '' && (viejo === '' || viejo == null)) || (typeof valor === 'number' && Math.abs(posNum_(viejo) - valor) < 0.005 && viejo !== '') || String(viejo) === String(valor);
+    if (igual) return;
+    com.getRange(fila, col).setValue(valor);
+    if (texto) hechos.push(texto);
+  };
+
+  if (c.anular) {
+    if (antes === 'Cancelado') throw new Error('Esa entrada ya estaba anulada.');
+    poner(WEB.C.ESTADO, 'Cancelado', 'anulada');
+  } else {
+    var cant = Math.round(posNum_(c.cantidad));
+    var costo = r2(c.costo), envio = r2(c.envio), aduana = r2(c.aduana), otros = r2(c.otros);
+    var estado = String(c.estado || '');
+    if (cant < 1 || cant > 999) throw new Error('La cantidad debe ser de 1 a 999.');
+    if (!(costo > 0)) throw new Error('Falta el precio que te costó cada unidad.');
+    if (envio < 0 || aduana < 0 || otros < 0) throw new Error('Los gastos no pueden ser negativos.');
+    if (COMPRA_ESTADOS.indexOf(estado) < 0 || estado === 'Cancelado') throw new Error('Elige el estado de la compra.');
+    var dia = Math.round(posNum_(c.dia));
+    if (dia > 0) {
+      if (dia > hoy + 1) throw new Error('La fecha de compra no puede ser futura.');
+      if (posDia_(f[WEB.C.FECHA - 1]) !== dia) { com.getRange(fila, WEB.C.FECHA).setValue(dia).setNumberFormat(formato); hechos.push('fecha'); }
+    }
+    var pedido = Math.round(posNum_(c.pedido));
+    poner(WEB.C.PEDIDO, pedido > 0 ? pedido : '', 'número de pedido');
+    if (c.proveedor != null) poner(WEB.C.PROV, posTexto_(c.proveedor, 60), 'proveedor');
+    poner(WEB.C.CANT, cant, 'cantidad');
+    poner(WEB.C.PRECIO, costo, 'precio por unidad');
+    poner(WEB.C.ENVIO, envio || '', 'envío');
+    poner(WEB.C.ADUANA, aduana || '', 'aduana');
+    poner(WEB.C.OTROS, otros || '', 'otros gastos');
+    poner(WEB.C.ESTADO, estado, antes === 'Cancelado' ? 'reactivada (' + estado + ')' : 'estado: ' + estado);
+    if (estado === 'Recibido') {
+      var rec = Math.round(posNum_(c.recibido)) || posDia_(f[WEB.C.RECIBIDO - 1]) || hoy;
+      if (rec > hoy + 1) throw new Error('La fecha de llegada no puede ser futura.');
+      if (dia > 0 && rec < dia) throw new Error('La fecha de llegada no puede ser antes de la compra.');
+      if (posDia_(f[WEB.C.RECIBIDO - 1]) !== rec) { com.getRange(fila, WEB.C.RECIBIDO).setValue(rec).setNumberFormat(formato); if (antes === 'Recibido') hechos.push('fecha de llegada'); }
+    } else if (f[WEB.C.RECIBIDO - 1] !== '' && f[WEB.C.RECIBIDO - 1] != null) com.getRange(fila, WEB.C.RECIBIDO).clearContent();
+  }
+
+  var resultado = { fila: fila, ref: String(c.ref), antes: antes, ahora: c.anular ? 'Cancelado' : String(c.estado), hechos: hechos, avisos: [], publicado: false };
+  // si cambió lo que ya está en la tienda, la web se pone al día (Agotado / Disponible)
+  var tocaStock = antes === 'Recibido' || resultado.ahora === 'Recibido';
+  if (hechos.length && tocaStock && PropertiesService.getScriptProperties().getProperty('WEB_ID')) {
+    try {
+      var res = posWebSincronizar_(ss, posWebHoja_(), {});
+      posGuardarResumen_(res, ahora);
+      if (res.cambios) resultado.publicado = posGithubPublicar_(res.agregados.map(function (a) { return a.id; }));
+    } catch (e) { resultado.avisos.push('La web se pondrá al día sola en menos de una hora.'); }
+  }
   return resultado;
 }
 

@@ -2,7 +2,7 @@
 import { BANCOS, fmtCS, fmtUSD, redondear, titulo, nivelStock, coincide, calcularVenta, vuelto, billetesSugeridos, stockVisible, armarVenta, telWa, recibo, leerVinculo, nuevoId, norm, rebaja, ATAJOS_DESCUENTO } from './logica.js';
 import { agruparVentas, ventasPendientes, tarjetaCliente, ajustesDe, rachaCliente, esPremio, TARJETA, reposicion, porReponer, listaCompra, PERIODOS, periodo, reporte, metaDelMes, hoyNica, fechaCorta, fechaDeDia, MESES } from './negocio.js';
 import { dibujarRecibo, aBlob, compartirRecibo, descargar } from './recibo-imagen.js';
-import { calcularEntrada, pedidoSugerido, skuValido, normSku, armarEntrada, usd05 } from './entradas.js';
+import { calcularEntrada, pedidoSugerido, skuValido, normSku, armarEntrada, usd05, ESTADOS_COMPRA, formDesdeCompra, armarCorreccion, cambiosCompra } from './entradas.js';
 import { conexion, guardarConexion, olvidarConexion, estadoGuardado, guardarEstado, cola, encolar, procesarCola, llamar, errores, borrarErrores, ErrorRed } from './api.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -843,11 +843,13 @@ function pintarEntradas() {
   const e = S.ent, conf = S.estado.config, nuevo = e.modo === 'nuevo', editar = e.modo === 'editar';
   const p = !nuevo && e.ref ? S.porRef.get(e.ref) : null;
   if (!nuevo && e.ref && !p) e.ref = null;
-  const segmento = `<div class="segmento tres-op" role="group" aria-label="Qué quieres hacer">
+  const segmento = `<div class="segmento cuatro-op" role="group" aria-label="Qué quieres hacer">
       <button type="button" data-accion="en-modo" data-v="nuevo" aria-pressed="${nuevo}">${ico('mas')}Nuevo</button>
       <button type="button" data-accion="en-modo" data-v="existe" aria-pressed="${e.modo === 'existe'}">${ico('frasco')}Ya lo tengo</button>
       <button type="button" data-accion="en-modo" data-v="editar" aria-pressed="${editar}">${ico('lapiz')}Editar</button>
+      <button type="button" data-accion="en-modo" data-v="corregir" aria-pressed="${e.modo === 'corregir'}">${ico('deshacer')}Corregir</button>
     </div>`;
+  if (e.modo === 'corregir') { pintarCorregir(raiz, segmento); return; }
   const cabeza = editar
     ? '<div class="en-cabeza"><h2>Editar un perfume</h2><p>Cambia precios, foto o lo que sale en la web, sin registrar compra.</p></div>'
     : '<div class="en-cabeza"><h2>Entrada de perfumes</h2><p>Se guarda en Compras, Inventario y la web a la vez.</p></div>';
@@ -1046,6 +1048,7 @@ function calculoEnt() {
 }
 function pintarCalculoEnt() {
   if (S.ent.modo === 'editar') return pintarCalculoEdit();
+  if (S.ent.modo === 'corregir') return pintarCalculoCompra();
   const f = formEnt(); if (!f || !$('.en-resultado', f)) return;
   const c = calculoEnt(), d = datosEnt();
   for (const k of ['costo', 'envio', 'aduana', 'otros']) {
@@ -1070,6 +1073,149 @@ function pintarCalculoEnt() {
     const sku = normSku(d.sku), ya = sku && S.estado.productos.find(x => normSku(x.sku) === sku);
     av.innerHTML = ya ? `Ese código ya es de <b>${esc(titulo(ya.marca))} ${esc(titulo(ya.nombre))}</b>. <button type="button" class="btn-texto chico" data-accion="en-elegir" data-ref="${esc(ya.ref)}">Sumarle unidades</button>` : '';
   }
+}
+
+// ---------------------------------------------------------------- CORREGIR una entrada ya guardada (fila de Compras)
+const nombreCompra = c => { const p = S.porRef.get(c.ref); return p ? titulo(p.nombre) : titulo(String(c.ref).replace(/\s*\(.*$/, '')); };
+const claseEstado = e => ({ Recibido: 'ok', Cancelado: 'no', 'En tránsito': 'camino', 'En aduana': 'camino' }[e] || 'espera');
+function compraElegida() {
+  const e = S.ent, lista = S.estado.compras || [];
+  const c = e.fila ? lista.find(x => x.fila === e.fila) : null;
+  if (c && e.compraRef && c.ref !== e.compraRef) { e.fila = null; e.compraRef = null; return null; }
+  return c;
+}
+function pintarCorregir(raiz, segmento) {
+  const e = S.ent, cabeza = '<div class="en-cabeza"><h2>Corregir una entrada</h2><p>Cambia o anula una compra que ya guardaste. No se crea otra compra.</p></div>';
+  if (!S.estado.compras) {
+    raiz.innerHTML = cabeza + segmento + `<div class="tarjeta en-nota alerta-suave">${ico('aviso')}<p>Para corregir entradas desde aquí, actualiza el script de tu hoja (versión 8). Mientras tanto, corrígela directo en la hoja Compras.</p></div>`;
+    return;
+  }
+  const c = compraElegida();
+  if (!c) {
+    const q = norm(e.q);
+    const lista = S.estado.compras.filter(x => !q || norm(`${nombreCompra(x)} ${x.ref} ${x.proveedor} pedido ${x.pedido}`).includes(q));
+    raiz.innerHTML = cabeza + segmento + `<div class="en-form"><div class="en-col"><section class="tarjeta en-sec"><h3><span class="en-num">1</span>¿Cuál entrada?</h3>
+      <label class="buscar en-buscar">${ico('buscar')}<span class="sr">Buscar entrada</span><input type="search" data-campo="en-q" value="${esc(e.q)}" placeholder="Buscar perfume o número de pedido" autocomplete="off"></label>
+      <ul class="en-lista cm-lista">${lista.map(x => { const p = S.porRef.get(x.ref); return `<li><button type="button" class="st-fila" data-accion="en-compra" data-fila="${x.fila}">
+        <span class="st-foto">${p ? foto(p, 96) : ico('paquete')}</span>
+        <span class="st-texto"><b>${esc(nombreCompra(x))}</b><small>${x.cantidad} u · ${fmtCS(x.costo)} c/u${x.pedido ? ` · pedido ${esc(x.pedido)}` : ''}${x.dia ? ` · ${fechaCorta(x.dia)}` : ''}</small></span>
+        <span class="cm-estado ${claseEstado(x.estado)}">${esc(x.estado || 'Sin estado')}</span></button></li>`; }).join('') || `<li class="vacio">${S.estado.compras.length ? 'Ninguna entrada coincide.' : 'Todavía no hay entradas en Compras.'}</li>`}</ul>
+      ${S.estado.compras.length > 1 ? `<small class="en-sub">Las ${S.estado.compras.length} más recientes de tu hoja Compras, la última primero.</small>` : ''}</section></div></div>`;
+    return;
+  }
+  const p = S.porRef.get(c.ref), d = formDesdeCompra(c), anulada = c.estado === 'Cancelado';
+  const provs = [...new Set([...(S.estado.config.proveedores || []), d.proveedor].filter(Boolean))];
+  raiz.innerHTML = cabeza + segmento + `<form data-form="compra" class="en-form" novalidate autocomplete="off">
+    <div class="en-col">
+      <section class="tarjeta en-sec"><h3><span class="en-num">1</span>La entrada</h3>
+        <div class="en-elegido"><span class="st-foto">${p ? foto(p, 96) : ico('paquete')}</span><span class="st-texto"><b>${esc(nombreCompra(c))}</b><small>Fila ${c.fila} de Compras${c.pedido ? ` · pedido ${esc(c.pedido)}` : ''}${c.dia ? ` · ${fechaCorta(c.dia)}` : ''}</small><small>Guardada: ${c.cantidad} u · ${fmtCS(c.costo)} c/u · <span class="cm-estado ${claseEstado(c.estado)}">${esc(c.estado || 'Sin estado')}</span></small></span>
+          <button type="button" class="btn-texto chico" data-accion="en-cambiar">Cambiar</button></div>
+        ${anulada ? `<p class="en-aviso aviso">${ico('aviso')}Esta entrada está anulada: no cuenta en el stock ni en el costo. Si fue un error, revisa los datos y toca "Reactivar".</p>` : ''}
+      </section>
+      <section class="tarjeta en-sec"><h3><span class="en-num">2</span>Lo que te costó (C$)</h3>
+        <div class="dos">${campo('cantidad', 'Cantidad', { valor: d.cantidad, attrs: 'inputmode="numeric" placeholder="6"' })}${dinero('costo', 'Precio por unidad', d.costo)}</div>
+        <p class="en-sub">Gastos de <b>todas</b> estas unidades (se reparten solos):</p>
+        <div class="tres">${dinero('envio', 'Envío Miami → tienda', d.envio)}${dinero('aduana', 'Aduana', d.aduana)}${dinero('otros', 'Otros gastos', d.otros)}</div>
+        <div class="dos"><label class="campo"><span>Proveedor</span><select name="e_proveedor"><option value="">—</option>${provs.map(x => `<option ${x === d.proveedor ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+          ${campo('pedido', 'Número de pedido', { valor: d.pedido, attrs: 'inputmode="numeric"' })}</div>
+      </section>
+      <section class="tarjeta en-sec"><h3><span class="en-num">3</span>¿Dónde está?</h3>
+        <div class="chips cm-estados">${ESTADOS_COMPRA.map(x => `<label class="chip-radio"><input type="radio" name="e_estado" value="${x}" ${x === d.estado ? 'checked' : ''}><span>${x === 'Recibido' ? 'Ya llegó' : x}</span></label>`).join('')}</div>
+        <small class="en-sub">Solo "Ya llegó" (Recibido) suma al stock y al costo promedio.</small>
+        <div class="dos">${campo('fecha', 'Fecha de compra', { tipo: 'date', valor: d.fecha, attrs: `max="${diaIso(hoy())}"` })}
+          <div class="cm-llegada">${campo('recibido', 'Fecha de llegada', { tipo: 'date', valor: c.estado === 'Recibido' ? d.recibido : diaIso(hoy()), attrs: `max="${diaIso(hoy())}"` })}</div></div>
+      </section>
+    </div>
+    <aside class="en-lado">
+      <section class="tarjeta en-resultado" aria-live="polite"></section>
+      <p class="error" hidden role="alert"></p>
+      <button class="btn pri en-guardar" type="submit">${ico('check')}${anulada ? 'Reactivar entrada' : 'Guardar corrección'}</button>
+      ${anulada ? '' : `<button type="button" class="btn-texto peligro cm-anular" data-accion="en-anular">${ico('basura')}Anular esta entrada</button>`}
+    </aside>
+  </form>`;
+  pintarCalculoCompra();
+}
+const diaIso = dia => { const f = fechaDeDia(dia); return `${f.y}-${String(f.m).padStart(2, '0')}-${String(f.d).padStart(2, '0')}`; };
+function datosCompra() {
+  const f = formEnt(); if (!f) return null;
+  const v = n => f.elements['e_' + n]?.value ?? '';
+  return { cantidad: v('cantidad'), costo: v('costo'), envio: v('envio'), aduana: v('aduana'), otros: v('otros'), proveedor: v('proveedor'), pedido: v('pedido'),
+    estado: f.querySelector('input[name="e_estado"]:checked')?.value || '', fecha: v('fecha'), recibido: v('recibido') };
+}
+function calculoCompra() {
+  const c = compraElegida(), p = c && S.porRef.get(c.ref), d = datosCompra(), conf = S.estado.config;
+  if (!c || !d) return null;
+  const k = calcularEntrada({ ...d, moneda: 'CS', tc: conf.tipoCambio, precio: p?.precio || 0, mayor: p?.mayor || 0, minGananciaMayor: conf.gananciaMinMayor });
+  const envio = armarCorreccion({ compra: c, form: d, calculo: k });
+  const antes = Math.round((c.costo + c.envio + c.aduana + c.otros) * 100) / 100;
+  return { c, p, d, k, envio, antes, cambios: cambiosCompra(c, envio) };
+}
+function pintarCalculoCompra() {
+  const f = formEnt(); if (!f || !$('.en-resultado', f)) return;
+  const x = calculoCompra(); if (!x) return;
+  const { c, p, d, k, antes, cambios } = x;
+  $('.cm-llegada', f).hidden = d.estado !== 'Recibido';
+  for (const n of ['envio', 'aduana', 'otros']) { const el = $(`[data-cu="${n}"]`, f); if (el) el.textContent = k.cantidad > 1 && k.unidad[n] > 0 ? `= ${fmtCS(k.unidad[n])} por unidad` : ''; }
+  const malo = !(k.cantidad >= 1 && k.cantidad <= 999) ? 'Escribe la cantidad (1 a 999).' : !(k.unidad.costo > 0) ? 'Escribe lo que te costó cada unidad.' : !d.estado ? 'Elige dónde está la compra.' : '';
+  const fila = (t, y) => `<div class="en-fila${y.ganancia < 0 ? ' pierde' : ''}"><span>${t}</span><b>${y.precio > 0 && k.costoReal > 0 ? `${y.ganancia < 0 ? '−' : '+'}${fmtCS(Math.abs(y.ganancia))}` : '—'}</b><small>${y.precio > 0 && k.costoReal > 0 ? pct(y.margen) : ''}</small></div>`;
+  const anulada = c.estado === 'Cancelado';
+  const stock = (c.estado === 'Recibido' ? c.cantidad : 0), stock2 = (d.estado === 'Recibido' ? k.cantidad : 0);
+  $('.en-resultado', f).innerHTML = `<h3>Así queda la entrada</h3>
+    <div class="en-costo"><span>Costo real por unidad</span><b>${k.costoReal > 0 ? fmtCS(k.costoReal) : '—'}</b>
+      <small>${Math.abs(k.costoReal - antes) >= 0.005 && k.costoReal > 0 ? `Antes ${fmtCS(antes)}` : 'Igual que antes'}</small></div>
+    ${p ? `${fila('Ganas al detalle', k.detalle)}${fila('Ganas al mayor', k.mayor)}` : ''}
+    ${k.cantidad > 0 && k.costoReal > 0 ? `<div class="en-lote"><p>Las ${k.cantidad} unidades te costaron <b>${fmtCS(k.lote.invertido)}</b>.</p></div>` : ''}
+    ${!anulada && stock !== stock2 ? `<p class="en-aviso info">${ico('aviso')}${stock2 > stock ? `Suma ${stock2 - stock} al stock` : `Quita ${stock - stock2} del stock`} de ${esc(nombreCompra(c))}.</p>` : ''}
+    ${anulada ? `<p class="en-prom">Al reactivarla vuelve a contar como "${esc(d.estado)}".</p>` : `<p class="en-prom">${cambios.length ? `Vas a cambiar: <b>${esc(cambios.join(', '))}</b>.` : 'Todavía no cambiaste nada.'}</p>`}
+    ${k.avisos.filter(a => /pierdes/.test(a.texto)).map(a => `<p class="en-aviso aviso">${ico('aviso')}${esc(a.texto)}</p>`).join('')}`;
+  $('.en-guardar', f).setAttribute('aria-disabled', String(!!malo || S.ent.guardando || (!anulada && !cambios.length)));
+}
+async function guardarCorreccion(f, err) {
+  const x = calculoCompra(); if (!x) return err('Elige la entrada.');
+  const { c, d, k, envio, cambios } = x, anulada = c.estado === 'Cancelado';
+  if (!(k.cantidad >= 1 && k.cantidad <= 999)) return err('Escribe la cantidad (1 a 999).');
+  if (!(k.unidad.costo > 0)) return err('Escribe lo que te costó cada unidad.');
+  if (!d.estado) return err('Elige dónde está la compra.');
+  if (!anulada && !cambios.length) return err('No cambiaste nada.');
+  err('');
+  await enviarCompra(f, err, envio, { nombre: nombreCompra(c), texto: anulada ? 'Reactivando' : 'Guardando', boton: anulada ? 'Reactivar entrada' : 'Guardar corrección' });
+}
+async function anularCompra() {
+  const c = compraElegida(); if (!c) return;
+  if (!(await confirmar({ titulo: '¿Anular esta entrada?', texto: `${c.cantidad} × ${esc(nombreCompra(c))}${c.dia ? ` del ${fechaCorta(c.dia)}` : ''}. Queda como <b>Cancelado</b> en Compras: no cuenta en el stock ni en el costo. Los datos no se borran y la puedes reactivar.`, si: 'Anular entrada', peligro: true }))) return;
+  const f = formEnt(); const err = t => { const el = $('.error', f); if (el) { el.textContent = t; el.hidden = !t; } };
+  await enviarCompra(f, err, { fila: c.fila, ref: c.ref, anular: true }, { nombre: nombreCompra(c), texto: 'Anulando', boton: 'Guardar corrección' });
+}
+async function enviarCompra(f, err, compra, { nombre, texto, boton }) {
+  const e = S.ent;
+  e.id = e.id || nuevoId(); e.guardando = true;
+  const b = $('.en-guardar', f); b.setAttribute('aria-disabled', 'true'); b.innerHTML = `<span class="luna-carga chica" aria-hidden="true"></span>${texto}…`;
+  try {
+    const r = await llamar({ accion: 'compra', id: e.id, compra }, { espera: 90000 });
+    mostrarCorreccionLista(r.resultado || {}, nombre);
+    S.ent = { modo: 'corregir', ref: null, fila: null, compraRef: null, moneda: e.moneda, foto: null, fotoUrl: null, q: '', sucio: false, id: null, guardando: false };
+    pintarEntradas();
+    sincronizar({ silencioso: true });
+  } catch (x) {
+    e.guardando = false; b.innerHTML = `${ico('check')}${boton}`; pintarCalculoCompra();
+    if (x instanceof ErrorRed) err(`No se guardó: ${x.message}. Revisa tu internet y vuelve a intentarlo.`);
+    else if (x.message === 'no-autorizado') { olvidarConexion(); mostrarVincular('Este dispositivo ya no está vinculado. Vincúlalo otra vez.'); }
+    else { e.id = null; err(/Acción desconocida/.test(x.message) ? 'Tu hoja tiene el script viejo: hay que actualizarlo (versión 8) para corregir entradas.' : x.message); }
+  }
+}
+function mostrarCorreccionLista(res, nombre) {
+  const d = $('#h-entrada'), lineas = [];
+  const anulada = res.ahora === 'Cancelado';
+  if (anulada) lineas.push(`${esc(nombre)}: entrada anulada (queda como Cancelado en Compras, fila ${res.fila}).`);
+  else lineas.push(`${esc(nombre)}: ${esc((res.hechos || []).join(', ') || 'sin cambios')}.`);
+  if (res.antes === 'Recibido' && res.ahora !== 'Recibido') lineas.push('Esas unidades ya no cuentan en el stock.');
+  if (res.antes !== 'Recibido' && res.ahora === 'Recibido') lineas.push('Las unidades ya suman al stock.');
+  lineas.push('El costo promedio se recalculó.');
+  if (res.publicado) lineas.push('La web se actualiza en unos minutos.');
+  $('.listo', d).innerHTML = `<span class="ls-check">${ico('check')}</span><h2>${anulada ? 'Entrada anulada' : 'Entrada corregida'}</h2>
+    <ul class="en-listo">${lineas.map(l => `<li>${ico('check')}<span>${l}</span></li>`).join('')}${(res.avisos || []).map(a => `<li class="av">${ico('aviso')}<span>${esc(a)}</span></li>`).join('')}</ul>
+    <div class="acciones"><button class="btn pri" type="button" data-accion="en-listo">Listo</button></div>`;
+  abrir(d);
 }
 
 async function achicarFoto(file, max = 1200) {
@@ -1221,13 +1367,18 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'en-modo': if (S.ent.modo !== b.dataset.v) {
-      const conEditar = S.ent.modo === 'editar' || b.dataset.v === 'editar', d = conEditar ? null : datosEnt();
-      S.ent = { ...S.ent, modo: b.dataset.v, ref: null, foto: null, fotoUrl: null, q: '', id: null, sucio: conEditar ? false : S.ent.sucio };
+      const aparte = m => m === 'editar' || m === 'corregir';
+      const conEditar = aparte(S.ent.modo) || aparte(b.dataset.v), d = conEditar ? null : datosEnt();
+      S.ent = { ...S.ent, modo: b.dataset.v, ref: null, fila: null, compraRef: null, foto: null, fotoUrl: null, q: '', id: null, sucio: conEditar ? false : S.ent.sucio };
       pintarEntradas(); if (d) rellenarEnt(d, { sinPrecios: true }); } break;
     case 'en-elegir': {
       if (S.ent.modo === 'editar') { S.ent = { ...S.ent, ref, q: '', sucio: true, id: null, foto: null, fotoUrl: null }; pintarEntradas(); break; }
       const d = datosEnt(); S.ent = { ...S.ent, modo: 'existe', ref, q: '', sucio: true, id: null, foto: null, fotoUrl: null }; pintarEntradas(); rellenarEnt(d, { sinPrecios: true }); $('.en-form [name="e_cantidad"]')?.focus(); break; }
+    case 'en-compra': { const fila = Number(b.dataset.fila), c = (S.estado.compras || []).find(x => x.fila === fila); if (!c) break;
+      S.ent = { ...S.ent, fila, compraRef: c.ref, q: '', sucio: true, id: null }; pintarEntradas(); window.scrollTo({ top: 0 }); break; }
+    case 'en-anular': anularCompra(); break;
     case 'en-cambiar': {
+      if (S.ent.modo === 'corregir') { S.ent = { ...S.ent, fila: null, compraRef: null, id: null, sucio: false }; pintarEntradas(); $('[data-campo="en-q"]')?.focus(); break; }
       if (S.ent.modo === 'editar') { S.ent = { ...S.ent, ref: null, id: null, foto: null, fotoUrl: null, sucio: false }; pintarEntradas(); $('[data-campo="en-q"]')?.focus(); break; }
       const d = datosEnt(); S.ent.ref = null; S.ent.id = null; pintarEntradas(); rellenarEnt(d, { sinPrecios: true }); $('[data-campo="en-q"]')?.focus(); break; }
     case 'en-moneda': { const d = datosEnt(); S.ent.moneda = b.dataset.v; S.ent.sucio = true; pintarEntradas(); rellenarEnt(d); break; }
@@ -1338,6 +1489,7 @@ document.addEventListener('submit', async e => {
     }
     case 'entrada': await guardarEntrada(f, err); break;
     case 'editar': await guardarEdicion(f, err); break;
+    case 'compra': await guardarCorreccion(f, err); break;
     case 'apertura': {
       const m = leerMonto(f.monto.value);
       await operar({ id: nuevoId(), accion: 'caja', caja: { tipo: 'apertura', monto: m } }, `Caja abierta con ${fmtCS(m)}.`);

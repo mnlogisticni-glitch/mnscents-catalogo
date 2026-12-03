@@ -702,3 +702,25 @@ html { scroll-padding-top: 76px; scroll-padding-bottom: calc(var(--alto-nav) + v
 .le-aviso { padding: 10px 12px; border-radius: 12px; }
 .le-aviso.error { background: var(--rojo-fondo); color: var(--rojo) !important; }
 .le-aviso.aviso, .le-aviso.info { background: var(--oro-fondo); color: var(--oro) !important; }
+
+/* Entradas: 4 opciones (Nuevo, Ya lo tengo, Editar, Corregir) — 2×2 en teléfono */
+.segmento.cuatro-op { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.segmento.cuatro-op button { font-size: 13.5px; gap: 5px; }
+@media (min-width: 560px) { .segmento.cuatro-op { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Corregir una entrada (fila de Compras) */
+.cm-lista .st-fila { grid-template-columns: 56px minmax(0, 1fr) auto; }
+.cm-lista .st-foto > .ico, .en-elegido .st-foto > .ico { width: 26px; height: 26px; color: var(--tinta-3); margin: auto; }
+.cm-estado { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; border: 1px solid var(--linea); color: var(--tinta-2); }
+.cm-estado.ok { background: var(--verde-fondo); border-color: transparent; color: var(--verde); }
+.cm-estado.camino { background: var(--lila-fondo); border-color: transparent; color: var(--lila); }
+.cm-estado.no { background: var(--rojo-fondo); border-color: transparent; color: var(--rojo); }
+.cm-estados { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.cm-estados .chip-radio span { padding: 0 14px; font-size: 14px; }
+.cm-llegada[hidden] { display: none; }
+.cm-anular { width: 100%; justify-content: center; margin-top: 4px; }
+.en-aviso.info { background: var(--lila-fondo); color: var(--lila); }
+.en-form input[type="date"] { min-width: 0; width: 100%; }
+.en-form .dos > * { min-width: 0; }
+.en-col, .en-sec { min-width: 0; }
+.en-buscar input { min-width: 0; width: 100%; }
