@@ -98,8 +98,9 @@ export function formDesdeCompra(c) {
   };
 }
 
-// Lo que se manda a la hoja para corregir la fila (los gastos vuelven a ir por unidad, en C$)
-export function armarCorreccion({ compra, form, calculo }) {
+// Lo que se manda a la hoja para corregir la fila (los gastos vuelven a ir por unidad, en C$).
+// Los precios de venta (Inventario) solo van si cambiaron.
+export function armarCorreccion({ compra, form, calculo, producto = null }) {
   const t = s => String(s ?? '').replace(/\s+/g, ' ').trim();
   const out = {
     fila: compra.fila, ref: compra.ref, cantidad: calculo.cantidad,
@@ -107,6 +108,10 @@ export function armarCorreccion({ compra, form, calculo }) {
     estado: form.estado, dia: isoADia(form.fecha) || compra.dia || '', pedido: Math.round(num(form.pedido)) || '', proveedor: t(form.proveedor),
   };
   if (form.estado === 'Recibido') out.recibido = isoADia(form.recibido) || '';
+  if (producto) {
+    if (calculo.detalle.precio > 0 && Math.abs(calculo.detalle.precio - num(producto.precio)) >= 0.005) out.precio = calculo.detalle.precio;
+    if (calculo.mayor.precio > 0 && Math.abs(calculo.mayor.precio - num(producto.mayor)) >= 0.005) out.mayor = calculo.mayor.precio;
+  }
   return out;
 }
 
@@ -122,6 +127,8 @@ export function cambiosCompra(compra, envio) {
   if (t2(compra.proveedor) !== t2(envio.proveedor)) c.push('proveedor');
   if (envio.dia && compra.dia && envio.dia !== compra.dia) c.push('fecha de compra');
   if (envio.estado === 'Recibido' && compra.estado === 'Recibido' && envio.recibido && envio.recibido !== (compra.recibido || compra.dia)) c.push('fecha de llegada');
+  if (envio.precio != null) c.push('precio al detalle');
+  if (envio.mayor != null) c.push('precio por mayor');
   return c;
 }
 const t2 = s => String(s ?? '').trim();

@@ -564,6 +564,19 @@ prueba('Anular: queda "Cancelado" (no cuenta) y se puede reactivar', () => {
   r = crudo(L, { accion: 'compra', id: 'c-6', compra: { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, otros: 107, estado: 'Recibido', dia: DIA, pedido: 10, proveedor: 'DUBAI' } }, AHORA).resultado;
   assert.equal(com.celda(5, 12), 'Recibido'); assert.deepEqual(J(r.hechos), ['reactivada (Recibido)']);
 });
+prueba('Corregir: también cambia el precio al detalle y por mayor (Inventario y web)', () => {
+  const L = conEntrada(); const inv = L.hojas['Inventario'], com = L.hojas['Compras'];
+  const base = { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, otros: 107, estado: 'Recibido', dia: DIA, pedido: 10, proveedor: 'DUBAI' };
+  const r = crudo(L, { accion: 'compra', id: 'p-1', compra: { ...base, precio: 1590, mayor: 1050 } }, AHORA).resultado;
+  assert.deepEqual([inv.celda(5, 12), inv.celda(5, 34)], [1590, 1050]);
+  assert.deepEqual(J(r.hechos), ['precio al detalle', 'precio por mayor']); assert.equal(r.precios, true);
+  const f = filaWeb(L.web, 3); assert.deepEqual([f.precio_detalle_cs, f.precio_mayor_cs], [1590, 1050]);
+  assert.equal(r.publicado, true); assert.equal(com.celda(6, 4), '', 'sin compra nueva');
+  assert.throws(() => crudo(L, { accion: 'compra', id: 'p-2', compra: { ...base, precio: 1000, mayor: 1200 } }, AHORA), /mayor no puede ser más alto/);
+  assert.equal(com.celda(5, 5), 6, 'con error no se escribe nada');
+  const r3 = crudo(L, { accion: 'compra', id: 'p-3', compra: { ...base, cantidad: 5, precio: 1590, mayor: 1050 } }, AHORA).resultado;
+  assert.deepEqual(J(r3.hechos), ['cantidad'], 'precios iguales no cuentan');
+});
 prueba('Corregir: protege contra filas movidas y datos malos', () => {
   const L = conEntrada();
   const ok = { fila: 5, ref: 'AFNAN 9PM - 100ML (222)', cantidad: 6, costo: 1027, estado: 'Recibido', dia: DIA };

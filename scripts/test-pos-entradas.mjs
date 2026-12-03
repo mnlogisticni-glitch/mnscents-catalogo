@@ -74,6 +74,11 @@ prueba('Sin tocar nada no hay cambios; corregir costo y "todavía no llegó" se 
   const e = armarCorreccion({ compra, form: f2, calculo: calcularEntrada({ ...f2, moneda: 'CS', tc: 36.8 }) });
   assert.deepEqual([e.fila, e.cantidad, e.costo, e.otros, e.estado, e.dia, e.recibido], [43, 4, 1026.72, 106.98, 'En tránsito', 46359, undefined]);
   assert.deepEqual(cambiosCompra(compra, e), ['cantidad 6 → 4', 'precio por unidad', 'estado: En tránsito']);
+  const prod = { precio: 1990, mayor: 1355 };
+  const igual = armarCorreccion({ compra, form: { ...f, precio: '1990', mayor: '1355' }, calculo: calcularEntrada({ ...f, precio: 1990, mayor: 1355, moneda: 'CS', tc: 36.8 }), producto: prod });
+  assert.equal(igual.precio, undefined); assert.equal(igual.mayor, undefined);
+  const otro = armarCorreccion({ compra, form: f, calculo: calcularEntrada({ ...f, precio: 1890, mayor: 1355, moneda: 'CS', tc: 36.8 }), producto: prod });
+  assert.equal(otro.precio, 1890); assert.deepEqual(cambiosCompra(compra, otro), ['precio al detalle']);
 });
 
 console.log(`\n${ok} pruebas correctas, ${fallos} fallidas.`);

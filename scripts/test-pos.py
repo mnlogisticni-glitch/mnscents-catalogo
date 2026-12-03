@@ -417,6 +417,10 @@ with sync_playwright() as p:
     ok('Trae lo guardado: cantidad, costo y gastos como total del lote', [pg.input_value(f'[name="e_{n}"]') for n in ('cantidad', 'costo', 'envio', 'aduana', 'otros', 'pedido')] == ['6', '800', '300', '', '390', '3'] and pg.is_checked('input[name="e_estado"][value="Recibido"]'),
        [pg.input_value(f'[name="e_{n}"]') for n in ('cantidad', 'costo', 'envio', 'aduana', 'otros', 'pedido')])
     ok('Sin cambios no deja guardar', pg.get_attribute('.en-guardar', 'aria-disabled') == 'true' and 'no cambiaste' in pg.inner_text('.en-resultado'))
+    ok('Trae los precios de venta del perfume', pg.input_value('[name="e_precio"]') == '1460' and pg.input_value('[name="e_mayor"]') == '985')
+    pg.fill('[name="e_mayor"]', '1600'); pg.wait_for_timeout(120)
+    ok('No deja un mayorista más alto que el detalle', pg.get_attribute('.en-guardar', 'aria-disabled') == 'true' and 'más alto' in pg.inner_text('.en-resultado'))
+    pg.fill('[name="e_mayor"]', '1000'); pg.fill('[name="e_precio"]', '1550')
     pg.fill('[name="e_cantidad"]', '5'); pg.click('.chip-radio:has-text("En tránsito")'); pg.wait_for_timeout(150)
     r = pg.inner_text('.en-resultado')
     ok('Explica el cambio: costo nuevo, stock que se quita y qué cambia', 'Quita 6 del stock' in r and 'cantidad 6 → 5' in r and 'C$938' in r, r)
@@ -425,6 +429,8 @@ with sync_playwright() as p:
     pg.click('.en-guardar'); pg.wait_for_selector('#h-entrada[open]', timeout=15000); pg.wait_for_timeout(300)
     t = pg.inner_text('#h-entrada')
     ok('Confirma la corrección', 'Entrada corregida' in t and 'ya no cuentan en el stock' in t, t)
+    inv = hoja('Inventario'); fw = [f for f in hoja('__web')[1:] if f[0] == 'H01'][0]
+    ok('Precios nuevos en Inventario y web', inv[3][11] == 1550 and inv[3][33] == 1000 and fw[7] == 1550 and fw[9] == 1000 and 'Precios nuevos' in t, (inv[3][11], inv[3][33], fw[7], fw[9]))
     com = [f for f in hoja('Compras')[3:] if f[3]]
     ok('Compras: la MISMA fila corregida (gastos por unidad), sin fila nueva', len(com) == 1 and com[0][4] == 5 and com[0][7] == 60 and com[0][9] == 78 and com[0][11] == 'En tránsito' and com[0][13] == '', com)
     pg.click('[data-accion="en-listo"]'); pg.wait_for_timeout(400)

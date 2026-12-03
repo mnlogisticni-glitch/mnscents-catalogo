@@ -25,7 +25,7 @@ var POS = {
   MOTIVOS: ['Mal conteo', 'Pérdida o robo', 'Dañado', 'Regalo o muestra', 'Uso personal'],
   TIPOS: ['Detalle', 'Detalle sin sello', 'Mayorista', 'Canje'],   // columna "Tipo de venta" (W) de Ventas; "sin sello" = precio especial, no suma a la tarjeta
   PREMIO: /stallion\s*53/i,                     // el perfume gratis de la tarjeta se elige de esta línea
-  VERSION: 8,
+  VERSION: 9,
 };
 
 // Columnas (número, base 1)
@@ -1311,7 +1311,8 @@ function posCompras_(ss, max) {
 
 /**
  * compra = { fila, ref, anular: true }  → la marca "Cancelado" (no cuenta en stock ni en costos)
- * compra = { fila, ref, cantidad, costo, envio, aduana, otros (C$ por unidad), estado, dia, recibido, pedido, proveedor }
+ * compra = { fila, ref, cantidad, costo, envio, aduana, otros (C$ por unidad), estado, dia, recibido, pedido, proveedor,
+ *            precio, mayor (opcionales: precio al detalle y por mayor del perfume, Inventario L y AH) }
  * Solo escribe las celdas que cambian; las fórmulas de la fila (G, K, O, P) no se tocan.
  */
 function posCorregirCompra_(ss, c, ahora) {
@@ -1332,6 +1333,21 @@ function posCorregirCompra_(ss, c, ahora) {
     com.getRange(fila, col).setValue(valor);
     if (texto) hechos.push(texto);
   };
+
+  // precios de venta (se validan antes de escribir nada)
+  var inv = null, filaInv = 0, precioN = null, mayorN = null, fInv = null;
+  if (!c.anular && ((c.precio != null && c.precio !== '') || (c.mayor != null && c.mayor !== ''))) {
+    inv = posHoja_(ss, POS.INV);
+    var nInv = POS.FIN_INV - POS.PRIMERA + 1, refsInv = inv.getRange(POS.PRIMERA, I.REF, nInv, 1).getValues();
+    for (var q = 0; q < nInv; q++) if (String(refsInv[q][0]) && String(refsInv[q][0]) === String(c.ref)) { filaInv = POS.PRIMERA + q; break; }
+    if (!filaInv) throw new Error('Ese perfume ya no está en el Inventario: no se pueden cambiar sus precios.');
+    fInv = inv.getRange(filaInv, 1, 1, I.MAYOR).getValues()[0];
+    precioN = c.precio != null && c.precio !== '' ? r2(c.precio) : posNum_(fInv[I.PRECIO - 1]);
+    mayorN = c.mayor != null && c.mayor !== '' ? r2(c.mayor) : posNum_(fInv[I.MAYOR - 1]);
+    if (!(precioN > 0)) throw new Error('Falta el precio de venta al detalle.');
+    if (mayorN < 0) throw new Error('El precio por mayor no puede ser negativo.');
+    if (mayorN > precioN) throw new Error('El precio por mayor no puede ser más alto que el de detalle.');
+  }
 
   if (c.anular) {
     if (antes === 'Cancelado') throw new Error('Esa entrada ya estaba anulada.');
@@ -1366,9 +1382,14 @@ function posCorregirCompra_(ss, c, ahora) {
     } else if (f[WEB.C.RECIBIDO - 1] !== '' && f[WEB.C.RECIBIDO - 1] != null) com.getRange(fila, WEB.C.RECIBIDO).clearContent();
   }
 
-  var resultado = { fila: fila, ref: String(c.ref), antes: antes, ahora: c.anular ? 'Cancelado' : String(c.estado), hechos: hechos, avisos: [], publicado: false };
-  // si cambió lo que ya está en la tienda, la web se pone al día (Agotado / Disponible)
-  var tocaStock = antes === 'Recibido' || resultado.ahora === 'Recibido';
+  var precios = false;
+  if (filaInv) {
+    if (Math.abs(posNum_(fInv[I.PRECIO - 1]) - precioN) >= 0.005) { inv.getRange(filaInv, I.PRECIO).setValue(precioN); hechos.push('precio al detalle'); precios = true; }
+    if (mayorN > 0 && Math.abs(posNum_(fInv[I.MAYOR - 1]) - mayorN) >= 0.005) { inv.getRange(filaInv, I.MAYOR).setValue(mayorN); hechos.push('precio por mayor'); precios = true; }
+  }
+  var resultado = { fila: fila, ref: String(c.ref), antes: antes, ahora: c.anular ? 'Cancelado' : String(c.estado), hechos: hechos, avisos: [], publicado: false, precios: precios };
+  // si cambió lo que ya está en la tienda o un precio, la web se pone al día (Agotado / Disponible / precios)
+  var tocaStock = antes === 'Recibido' || resultado.ahora === 'Recibido' || precios;
   if (hechos.length && tocaStock && PropertiesService.getScriptProperties().getProperty('WEB_ID')) {
     try {
       var res = posWebSincronizar_(ss, posWebHoja_(), {});

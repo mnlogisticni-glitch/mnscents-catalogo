@@ -1119,7 +1119,12 @@ function pintarCorregir(raiz, segmento) {
         <div class="dos"><label class="campo"><span>Proveedor</span><select name="e_proveedor"><option value="">—</option>${provs.map(x => `<option ${x === d.proveedor ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
           ${campo('pedido', 'Número de pedido', { valor: d.pedido, attrs: 'inputmode="numeric"' })}</div>
       </section>
-      <section class="tarjeta en-sec"><h3><span class="en-num">3</span>¿Dónde está?</h3>
+      ${p ? `<section class="tarjeta en-sec"><h3><span class="en-num">3</span>Precios de venta</h3>
+        <div class="dos">${campo('precio', 'Al detalle (C$)', { valor: p.precio || '', attrs: 'inputmode="decimal" placeholder="0"', pie: '<small class="en-usd" data-usd="precio"></small>' })}
+          ${campo('mayor', 'Por mayor (C$)', { valor: p.mayor || '', attrs: 'inputmode="decimal" placeholder="0"', pie: '<small class="en-usd" data-usd="mayor"></small>' })}</div>
+        <small class="en-sub">Si los cambias, también cambian en el Inventario, en esta app y en la web.</small>
+      </section>` : ''}
+      <section class="tarjeta en-sec"><h3><span class="en-num">${p ? 4 : 3}</span>¿Dónde está?</h3>
         <div class="chips cm-estados">${ESTADOS_COMPRA.map(x => `<label class="chip-radio"><input type="radio" name="e_estado" value="${x}" ${x === d.estado ? 'checked' : ''}><span>${x === 'Recibido' ? 'Ya llegó' : x}</span></label>`).join('')}</div>
         <small class="en-sub">Solo "Ya llegó" (Recibido) suma al stock y al costo promedio.</small>
         <div class="dos">${campo('fecha', 'Fecha de compra', { tipo: 'date', valor: d.fecha, attrs: `max="${diaIso(hoy())}"` })}
@@ -1140,13 +1145,13 @@ function datosCompra() {
   const f = formEnt(); if (!f) return null;
   const v = n => f.elements['e_' + n]?.value ?? '';
   return { cantidad: v('cantidad'), costo: v('costo'), envio: v('envio'), aduana: v('aduana'), otros: v('otros'), proveedor: v('proveedor'), pedido: v('pedido'),
-    estado: f.querySelector('input[name="e_estado"]:checked')?.value || '', fecha: v('fecha'), recibido: v('recibido') };
+    estado: f.querySelector('input[name="e_estado"]:checked')?.value || '', fecha: v('fecha'), recibido: v('recibido'), precio: v('precio'), mayor: v('mayor') };
 }
 function calculoCompra() {
   const c = compraElegida(), p = c && S.porRef.get(c.ref), d = datosCompra(), conf = S.estado.config;
   if (!c || !d) return null;
-  const k = calcularEntrada({ ...d, moneda: 'CS', tc: conf.tipoCambio, precio: p?.precio || 0, mayor: p?.mayor || 0, minGananciaMayor: conf.gananciaMinMayor });
-  const envio = armarCorreccion({ compra: c, form: d, calculo: k });
+  const k = calcularEntrada({ ...d, moneda: 'CS', tc: conf.tipoCambio, precio: p ? d.precio : 0, mayor: p ? d.mayor : 0, minGananciaMayor: conf.gananciaMinMayor });
+  const envio = armarCorreccion({ compra: c, form: d, calculo: k, producto: p });
   const antes = Math.round((c.costo + c.envio + c.aduana + c.otros) * 100) / 100;
   return { c, p, d, k, envio, antes, cambios: cambiosCompra(c, envio) };
 }
@@ -1156,7 +1161,8 @@ function pintarCalculoCompra() {
   const { c, p, d, k, antes, cambios } = x;
   $('.cm-llegada', f).hidden = d.estado !== 'Recibido';
   for (const n of ['envio', 'aduana', 'otros']) { const el = $(`[data-cu="${n}"]`, f); if (el) el.textContent = k.cantidad > 1 && k.unidad[n] > 0 ? `= ${fmtCS(k.unidad[n])} por unidad` : ''; }
-  const malo = !(k.cantidad >= 1 && k.cantidad <= 999) ? 'Escribe la cantidad (1 a 999).' : !(k.unidad.costo > 0) ? 'Escribe lo que te costó cada unidad.' : !d.estado ? 'Elige dónde está la compra.' : '';
+  for (const n of ['precio', 'mayor']) { const el = $(`[data-usd="${n}"]`, f), y = k[n === 'precio' ? 'detalle' : 'mayor']; if (el) el.textContent = y.precio > 0 ? `En la web: US$${y.usd.toFixed(2)}` : ''; }
+  const malo = errorCompra(x);
   const fila = (t, y) => `<div class="en-fila${y.ganancia < 0 ? ' pierde' : ''}"><span>${t}</span><b>${y.precio > 0 && k.costoReal > 0 ? `${y.ganancia < 0 ? '−' : '+'}${fmtCS(Math.abs(y.ganancia))}` : '—'}</b><small>${y.precio > 0 && k.costoReal > 0 ? pct(y.margen) : ''}</small></div>`;
   const anulada = c.estado === 'Cancelado';
   const stock = (c.estado === 'Recibido' ? c.cantidad : 0), stock2 = (d.estado === 'Recibido' ? k.cantidad : 0);
@@ -1166,16 +1172,22 @@ function pintarCalculoCompra() {
     ${p ? `${fila('Ganas al detalle', k.detalle)}${fila('Ganas al mayor', k.mayor)}` : ''}
     ${k.cantidad > 0 && k.costoReal > 0 ? `<div class="en-lote"><p>Las ${k.cantidad} unidades te costaron <b>${fmtCS(k.lote.invertido)}</b>.</p></div>` : ''}
     ${!anulada && stock !== stock2 ? `<p class="en-aviso info">${ico('aviso')}${stock2 > stock ? `Suma ${stock2 - stock} al stock` : `Quita ${stock - stock2} del stock`} de ${esc(nombreCompra(c))}.</p>` : ''}
-    ${anulada ? `<p class="en-prom">Al reactivarla vuelve a contar como "${esc(d.estado)}".</p>` : `<p class="en-prom">${cambios.length ? `Vas a cambiar: <b>${esc(cambios.join(', '))}</b>.` : 'Todavía no cambiaste nada.'}</p>`}
-    ${k.avisos.filter(a => /pierdes/.test(a.texto)).map(a => `<p class="en-aviso aviso">${ico('aviso')}${esc(a.texto)}</p>`).join('')}`;
+    ${anulada ? `<p class="en-prom">Al reactivarla vuelve a contar como "${esc(d.estado)}".</p>` : `<p class="en-prom">${cambios.length ? `Vas a cambiar: <b>${esc(cambios.join(', '))}</b>` : 'Todavía no cambiaste nada.'}</p>`}
+    ${p ? k.avisos.map(a => `<p class="en-aviso ${a.tipo === 'error' && !/pierdes/.test(a.texto) ? 'error' : 'aviso'}">${ico('aviso')}${esc(a.texto)}</p>`).join('') : ''}`;
   $('.en-guardar', f).setAttribute('aria-disabled', String(!!malo || S.ent.guardando || (!anulada && !cambios.length)));
+}
+function errorCompra({ p, d, k }) {
+  if (!(k.cantidad >= 1 && k.cantidad <= 999)) return 'Escribe la cantidad (1 a 999).';
+  if (!(k.unidad.costo > 0)) return 'Escribe lo que te costó cada unidad.';
+  if (p && !(k.detalle.precio > 0)) return 'Escribe el precio al detalle.';
+  if (p && k.mayor.precio > k.detalle.precio) return 'El precio por mayor es más alto que el de detalle.';
+  if (!d.estado) return 'Elige dónde está la compra.';
+  return '';
 }
 async function guardarCorreccion(f, err) {
   const x = calculoCompra(); if (!x) return err('Elige la entrada.');
-  const { c, d, k, envio, cambios } = x, anulada = c.estado === 'Cancelado';
-  if (!(k.cantidad >= 1 && k.cantidad <= 999)) return err('Escribe la cantidad (1 a 999).');
-  if (!(k.unidad.costo > 0)) return err('Escribe lo que te costó cada unidad.');
-  if (!d.estado) return err('Elige dónde está la compra.');
+  const { c, envio, cambios } = x, anulada = c.estado === 'Cancelado';
+  const malo = errorCompra(x); if (malo) return err(malo);
   if (!anulada && !cambios.length) return err('No cambiaste nada.');
   err('');
   await enviarCompra(f, err, envio, { nombre: nombreCompra(c), texto: anulada ? 'Reactivando' : 'Guardando', boton: anulada ? 'Reactivar entrada' : 'Guardar corrección' });
@@ -1210,6 +1222,7 @@ function mostrarCorreccionLista(res, nombre) {
   else lineas.push(`${esc(nombre)}: ${esc((res.hechos || []).join(', ') || 'sin cambios')}.`);
   if (res.antes === 'Recibido' && res.ahora !== 'Recibido') lineas.push('Esas unidades ya no cuentan en el stock.');
   if (res.antes !== 'Recibido' && res.ahora === 'Recibido') lineas.push('Las unidades ya suman al stock.');
+  if (res.precios) lineas.push(`Precios nuevos en el Inventario${res.publicado ? ' y en la web en unos minutos' : ''}.`);
   lineas.push('El costo promedio se recalculó.');
   if (res.publicado) lineas.push('La web se actualiza en unos minutos.');
   $('.listo', d).innerHTML = `<span class="ls-check">${ico('check')}</span><h2>${anulada ? 'Entrada anulada' : 'Entrada corregida'}</h2>
