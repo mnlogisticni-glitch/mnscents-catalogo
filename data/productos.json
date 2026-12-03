@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T22:11:20.168Z",
+ "actualizado": "2026-12-03T22:39:16.895Z",
  "productos": [
   {
    "id": "H01",
@@ -388,7 +388,7 @@
    "etiqueta": null,
    "foto": "mandarin-sky-elixir.webp",
    "orden": 13,
-   "sku": "629519980 5022"
+   "sku": "6295199805022"
   },
   {
    "id": "H14",
@@ -799,7 +799,7 @@
    "etiqueta": null,
    "foto": "yara-tous.webp",
    "orden": 5,
-   "sku": "0"
+   "sku": "6290360591421"
   },
   {
    "id": "D06",
@@ -910,7 +910,7 @@
    "etiqueta": null,
    "foto": "yara-candy.webp",
    "orden": 9,
-   "sku": "23"
+   "sku": "6290360599168"
   }
  ]
 }
