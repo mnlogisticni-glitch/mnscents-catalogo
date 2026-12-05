@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T22:39:16.895Z",
+ "actualizado": "2026-12-05T04:11:05.507Z",
  "productos": [
   {
    "id": "H01",
@@ -25,7 +25,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 19,
+   "existencias": 18,
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
