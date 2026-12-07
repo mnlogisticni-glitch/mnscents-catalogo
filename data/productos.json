@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-05T04:11:05.507Z",
+ "actualizado": "2026-12-07T03:13:07.176Z",
  "productos": [
   {
    "id": "H01",
@@ -55,11 +55,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 6,
+   "existencias": 5,
    "etiqueta": null,
    "foto": "khamrah-qahwa.webp",
    "orden": 2,
-   "top": 2,
+   "top": 1,
    "sku": "6290360593661"
   },
   {
@@ -268,7 +268,7 @@
    "etiqueta": null,
    "foto": "9am-dive.webp",
    "orden": 9,
-   "top": 1,
+   "top": 2,
    "sku": "6290171072836"
   },
   {
