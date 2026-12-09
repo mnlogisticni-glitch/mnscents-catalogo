@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-07T03:13:07.176Z",
+ "actualizado": "2026-12-09T16:16:16.889Z",
  "productos": [
   {
    "id": "H01",
@@ -709,7 +709,7 @@
    "etiqueta": null,
    "foto": "donna-intense.webp",
    "orden": 2,
-   "top": 3,
+   "top": 2,
    "sku": "6294021908146"
   },
   {
@@ -854,7 +854,7 @@
    "etiqueta": null,
    "foto": "stallion53-paradise.webp",
    "orden": 7,
-   "top": 2,
+   "top": 3,
    "sku": "6294021909679"
   },
   {
