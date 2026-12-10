@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-10T06:42:00.374Z",
+ "actualizado": "2026-12-10T23:55:02.932Z",
  "productos": [
   {
    "id": "H01",
@@ -25,7 +25,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 18,
+   "existencias": 17,
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
@@ -55,7 +55,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 5,
+   "existencias": 3,
    "etiqueta": null,
    "foto": "khamrah-qahwa.webp",
    "orden": 2,
@@ -85,10 +85,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 5,
+   "existencias": 3,
    "etiqueta": null,
    "foto": "afnan-9pm.webp",
    "orden": 3,
+   "top": 3,
    "sku": "6290171002338"
   },
   {
@@ -207,7 +208,6 @@
    "etiqueta": null,
    "foto": "nautica-voyage.webp",
    "orden": 7,
-   "top": 3,
    "sku": "31655531908"
   },
   {
@@ -264,7 +264,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 5,
+   "existencias": 4,
    "etiqueta": null,
    "foto": "9am-dive.webp",
    "orden": 9,
@@ -383,8 +383,8 @@
      "usd": 33.8
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "mandarin-sky-elixir.webp",
    "orden": 13,
@@ -414,7 +414,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 2,
+   "existencias": 1,
    "etiqueta": null,
    "foto": "jean-lowe-vibe.webp",
    "orden": 14,
@@ -504,7 +504,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 8,
+   "existencias": 7,
    "etiqueta": null,
    "foto": "stallion53.imperial.png",
    "orden": 17,
@@ -533,7 +533,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 2,
+   "existencias": 1,
    "etiqueta": null,
    "foto": "afnan-9-pm-elixir-img.webp",
    "orden": 18,
@@ -768,7 +768,7 @@
    "etiqueta": null,
    "foto": "odyssey-candee.webp",
    "orden": 4,
-   "top": 1,
+   "top": 2,
    "sku": "6294015188622"
   },
   {
@@ -854,7 +854,7 @@
    "etiqueta": null,
    "foto": "stallion53-paradise.webp",
    "orden": 7,
-   "top": 2,
+   "top": 1,
    "sku": "6294021909679"
   },
   {
@@ -881,7 +881,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 4,
+   "existencias": 3,
    "etiqueta": null,
    "foto": "stallion53-la-furia.webp",
    "orden": 8,
