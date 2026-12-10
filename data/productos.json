@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-09T16:16:16.889Z",
+ "actualizado": "2026-12-10T06:42:00.374Z",
  "productos": [
   {
    "id": "H01",
@@ -709,7 +709,7 @@
    "etiqueta": null,
    "foto": "donna-intense.webp",
    "orden": 2,
-   "top": 2,
+   "top": 3,
    "sku": "6294021908146"
   },
   {
@@ -849,12 +849,12 @@
      "usd": 23.9
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "stallion53-paradise.webp",
    "orden": 7,
-   "top": 3,
+   "top": 2,
    "sku": "6294021909679"
   },
   {
