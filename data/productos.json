@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-12T07:32:57.085Z",
+ "actualizado": "2026-12-12T16:25:14.394Z",
  "productos": [
   {
    "id": "H01",
@@ -29,7 +29,7 @@
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
-   "top": 3,
+   "top": 2,
    "sku": "6294015149371"
   },
   {
@@ -268,7 +268,7 @@
    "etiqueta": null,
    "foto": "9am-dive.webp",
    "orden": 9,
-   "top": 2,
+   "top": 3,
    "sku": "6290171072836"
   },
   {
@@ -294,8 +294,8 @@
      "usd": 37.35
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 6,
    "etiqueta": "top",
    "foto": "hawas-ice.webp",
    "orden": 10,
@@ -709,7 +709,7 @@
    "etiqueta": null,
    "foto": "donna-intense.webp",
    "orden": 2,
-   "top": 3,
+   "top": 2,
    "sku": "6294021908146"
   },
   {
@@ -768,7 +768,7 @@
    "etiqueta": null,
    "foto": "odyssey-candee.webp",
    "orden": 4,
-   "top": 2,
+   "top": 3,
    "sku": "6294015188622"
   },
   {
