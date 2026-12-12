@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-10T23:55:02.932Z",
+ "actualizado": "2026-12-12T07:32:57.085Z",
  "productos": [
   {
    "id": "H01",
@@ -25,10 +25,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 17,
+   "existencias": 16,
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
+   "top": 3,
    "sku": "6294015149371"
   },
   {
@@ -89,7 +90,6 @@
    "etiqueta": null,
    "foto": "afnan-9pm.webp",
    "orden": 3,
-   "top": 3,
    "sku": "6290171002338"
   },
   {
@@ -383,8 +383,8 @@
      "usd": 33.8
     }
    },
-   "estado": "agotado",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 1,
    "etiqueta": null,
    "foto": "mandarin-sky-elixir.webp",
    "orden": 13,
