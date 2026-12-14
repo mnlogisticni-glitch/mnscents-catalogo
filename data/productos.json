@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-12T23:54:42.187Z",
+ "actualizado": "2026-12-14T20:15:21.600Z",
  "productos": [
   {
    "id": "H01",
@@ -353,8 +353,8 @@
      "usd": 35.65
     }
    },
-   "estado": "agotado",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 1,
    "etiqueta": null,
    "foto": "hawas-elixir.webp",
    "orden": 12,
@@ -443,8 +443,8 @@
      "usd": 28.1
     }
    },
-   "estado": "agotado",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 1,
    "etiqueta": null,
    "foto": "asad-bourbon.webp",
    "orden": 15,
