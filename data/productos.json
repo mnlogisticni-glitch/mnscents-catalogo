@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-14T20:15:21.600Z",
+ "actualizado": "2026-12-14T22:12:57.847Z",
  "productos": [
   {
    "id": "H01",
@@ -25,7 +25,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 16,
+   "existencias": 15,
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
@@ -56,7 +56,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 3,
+   "existencias": 2,
    "etiqueta": null,
    "foto": "khamrah-qahwa.webp",
    "orden": 2,
@@ -353,8 +353,8 @@
      "usd": 35.65
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "hawas-elixir.webp",
    "orden": 12,
@@ -443,8 +443,8 @@
      "usd": 28.1
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "asad-bourbon.webp",
    "orden": 15,
@@ -504,7 +504,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 7,
+   "existencias": 6,
    "etiqueta": null,
    "foto": "stallion53.imperial.png",
    "orden": 17,
@@ -705,7 +705,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 2,
+   "existencias": 1,
    "etiqueta": null,
    "foto": "donna-intense.webp",
    "orden": 2,
