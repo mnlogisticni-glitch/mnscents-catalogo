@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-15T16:36:21.955Z",
+ "actualizado": "2026-12-17T00:50:02.549Z",
  "productos": [
   {
    "id": "H01",
@@ -25,11 +25,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 15,
+   "existencias": 14,
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
-   "top": 2,
+   "top": 1,
    "sku": "6294015149371"
   },
   {
@@ -60,7 +60,7 @@
    "etiqueta": null,
    "foto": "khamrah-qahwa.webp",
    "orden": 2,
-   "top": 1,
+   "top": 2,
    "sku": "6290360593661"
   },
   {
