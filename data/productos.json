@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T00:50:02.549Z",
+ "actualizado": "2026-12-17T21:20:15.830Z",
  "productos": [
   {
    "id": "H01",
@@ -759,12 +759,12 @@
      "usd": 38
     },
     "mayor": {
-     "cs": 935,
-     "usd": 25.4
+     "cs": 995,
+     "usd": 27.05
     }
    },
-   "estado": "agotado",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 3,
    "etiqueta": null,
    "foto": "odyssey-candee.webp",
    "orden": 4,
