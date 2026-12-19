@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T21:20:15.830Z",
+ "actualizado": "2026-12-19T22:53:44.442Z",
  "productos": [
   {
    "id": "H01",
@@ -208,7 +208,6 @@
    "etiqueta": null,
    "foto": "nautica-voyage.webp",
    "orden": 7,
-   "top": 3,
    "sku": "31655531908"
   },
   {
@@ -532,11 +531,12 @@
      "usd": 36.55
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "afnan-9-pm-elixir-img.webp",
    "orden": 18,
+   "top": 3,
    "sku": "6290171075738"
   },
   {
@@ -632,7 +632,11 @@
    "nombre": "Vulcan Feu",
    "marca": "French Avenue",
    "presentacion": "100 ml",
-   "notas": [],
+   "notas": [
+    "CITRICO",
+    "MANGO",
+    "ADICTIVO"
+   ],
    "descripcion": "",
    "precios": {
     "detalle": {
@@ -893,7 +897,11 @@
    "nombre": "Yara Candy",
    "marca": "Lattafa",
    "presentacion": "100 ml",
-   "notas": [],
+   "notas": [
+    "DULCE",
+    "COQUETO",
+    "GOLOSO"
+   ],
    "descripcion": "",
    "precios": {
     "detalle": {
@@ -911,6 +919,36 @@
    "foto": "yara-candy.webp",
    "orden": 9,
    "sku": "6290360599168"
+  },
+  {
+   "id": "D10",
+   "catalogo": "damas",
+   "nombre": "Club de nuit woman",
+   "marca": "Armaf",
+   "presentacion": "105 ml",
+   "notas": [
+    "CITRICO",
+    "ROSAS",
+    "FRUTAL",
+    "DELICADO"
+   ],
+   "descripcion": "Excelente alternativa al Coco Mademoiselle de chanel",
+   "precios": {
+    "detalle": {
+     "cs": 1490,
+     "usd": 40.6
+    },
+    "mayor": {
+     "cs": 1490,
+     "usd": 40.6
+    }
+   },
+   "estado": "disponible",
+   "existencias": 2,
+   "etiqueta": null,
+   "foto": "club-de-nuit-woman.webp",
+   "orden": 10,
+   "sku": "6085010094151"
   }
  ]
 }
