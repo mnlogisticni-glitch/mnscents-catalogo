@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T07:49:36.240Z",
+ "actualizado": "2026-12-20T15:50:57.375Z",
  "productos": [
   {
    "id": "H01",
@@ -55,8 +55,8 @@
      "usd": 28.9
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "khamrah-qahwa.webp",
    "orden": 2,
@@ -946,7 +946,7 @@
    "estado": "disponible",
    "existencias": 2,
    "etiqueta": null,
-   "foto": "club-de-nuit-woman.webp",
+   "foto": "club-de-nuit-woman-un0x.webp",
    "orden": 10,
    "sku": "6085010094151"
   }
