@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T15:50:57.375Z",
+ "actualizado": "2026-12-20T23:16:27.097Z",
  "productos": [
   {
    "id": "H01",
@@ -25,7 +25,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 14,
+   "existencias": 13,
    "etiqueta": "top",
    "foto": "mandarin-sky.webp",
    "orden": 1,
@@ -85,8 +85,8 @@
      "usd": 26.45
     }
    },
-   "estado": "disponible",
-   "existencias": 3,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "afnan-9pm.webp",
    "orden": 3,
@@ -104,7 +104,7 @@
     "Ámbar",
     "Afrutado"
    ],
-   "descripcion": "La mejor alternativa del Erba Pura",
+   "descripcion": "Alternativa del Erba Pura",
    "precios": {
     "detalle": {
      "cs": 2380,
@@ -115,8 +115,8 @@
      "usd": 50.5
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "amber-oud-gold-edition.webp",
    "orden": 4,
@@ -158,9 +158,9 @@
    "marca": "Stallion 53",
    "presentacion": "Incluye spray de viaje de 20 ml",
    "notas": [
-    "LAVANDA",
-    "AMADERADO",
-    "ELEGANTE"
+    "Lavanda",
+    "Amaderado",
+    "Elegante"
    ],
    "descripcion": "Alternativa del Valentino Uomo Intense",
    "precios": {
@@ -264,7 +264,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 4,
+   "existencias": 3,
    "etiqueta": null,
    "foto": "9am-dive.webp",
    "orden": 9,
@@ -294,7 +294,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 6,
+   "existencias": 4,
    "etiqueta": "top",
    "foto": "hawas-ice.webp",
    "orden": 10,
@@ -472,8 +472,8 @@
      "usd": 39.95
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "club-de-nuit-iconic.webp",
    "orden": 16,
@@ -491,7 +491,7 @@
     "canela",
     "picante"
    ],
-   "descripcion": "Excelente alternativa al Althair de perfums de marley",
+   "descripcion": "Alternativa al Althair de perfums de marley",
    "precios": {
     "detalle": {
      "cs": 1390,
@@ -503,7 +503,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 6,
+   "existencias": 5,
    "etiqueta": null,
    "foto": "stallion53.imperial.png",
    "orden": 17,
@@ -575,9 +575,9 @@
    "marca": "Afnan",
    "presentacion": "100 ml",
    "notas": [
-    "DULCE",
-    "PIÑA",
-    "ATRACTIVO"
+    "Dulce",
+    "Piña",
+    "Atractivo"
    ],
    "descripcion": "",
    "precios": {
@@ -604,9 +604,9 @@
    "marca": "Armaf",
    "presentacion": "55 ml",
    "notas": [
-    "MADERA",
-    "CITRICO",
-    "VARONIL"
+    "Madera",
+    "Citrico",
+    "Varolin"
    ],
    "descripcion": "",
    "precios": {
@@ -633,9 +633,9 @@
    "marca": "French Avenue",
    "presentacion": "100 ml",
    "notas": [
-    "CITRICO",
-    "MANGO",
-    "ADICTIVO"
+    "Citrico",
+    "Mango",
+    "Adictivo"
    ],
    "descripcion": "",
    "precios": {
@@ -708,8 +708,8 @@
      "usd": 24.55
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "donna-intense.webp",
    "orden": 2,
@@ -842,7 +842,7 @@
     "dulce",
     "vanilla"
    ],
-   "descripcion": "Excelente alternativa al paradoxe de prada",
+   "descripcion": "Alternativa al paradoxe de prada",
    "precios": {
     "detalle": {
      "cs": 1390,
@@ -873,7 +873,7 @@
     "frutal",
     "vainilla"
    ],
-   "descripcion": "Excelente alternativa a la bomba de Carolina herrera",
+   "descripcion": "Alternativa a la bomba de Carolina herrera",
    "precios": {
     "detalle": {
      "cs": 1390,
@@ -898,9 +898,9 @@
    "marca": "Lattafa",
    "presentacion": "100 ml",
    "notas": [
-    "DULCE",
-    "COQUETO",
-    "GOLOSO"
+    "Dulce",
+    "Coqueto",
+    "Goloso"
    ],
    "descripcion": "",
    "precios": {
@@ -927,12 +927,12 @@
    "marca": "Armaf",
    "presentacion": "105 ml",
    "notas": [
-    "CITRICO",
-    "ROSAS",
-    "FRUTAL",
-    "DELICADO"
+    "Citrico",
+    "Rosas",
+    "Frutal",
+    "Delicado"
    ],
-   "descripcion": "Excelente alternativa al Coco Mademoiselle de chanel",
+   "descripcion": "Alternativa al Coco Mademoiselle de chanel",
    "precios": {
     "detalle": {
      "cs": 1490,
