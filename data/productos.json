@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T23:16:27.097Z",
+ "actualizado": "2026-12-21T16:45:11.117Z",
  "productos": [
   {
    "id": "H01",
@@ -144,8 +144,8 @@
      "usd": 31.65
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 6,
    "etiqueta": null,
    "foto": "club-de-nuit-intense-man.webp",
    "orden": 5,
@@ -173,8 +173,8 @@
      "usd": 26.2
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 5,
    "etiqueta": null,
    "foto": "uomo-intense.webp",
    "orden": 6,
@@ -233,8 +233,8 @@
      "usd": 27.3
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 6,
    "etiqueta": null,
    "foto": "badee-al-oud-for-glory.webp",
    "orden": 8,
@@ -322,8 +322,8 @@
      "usd": 38.85
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 6,
    "etiqueta": null,
    "foto": "hawas-tropical.webp",
    "orden": 11,
@@ -561,8 +561,8 @@
      "usd": 34.8
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 5,
    "etiqueta": null,
    "foto": "odyssey-aqua.webp",
    "orden": 19,
@@ -590,8 +590,8 @@
      "usd": 37.5
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 6,
    "etiqueta": null,
    "foto": "9pm-rebel.webp",
    "orden": 20,
@@ -678,8 +678,8 @@
      "usd": 32.2
     }
    },
-   "estado": "coming_soon",
-   "existencias": 0,
+   "estado": "disponible",
+   "existencias": 6,
    "etiqueta": "top",
    "foto": "9am-pour-femme.webp",
    "orden": 1,
