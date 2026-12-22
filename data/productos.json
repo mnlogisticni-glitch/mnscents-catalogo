@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-21T21:36:18.882Z",
+ "actualizado": "2026-12-22T11:15:04.346Z",
  "productos": [
   {
    "id": "H01",
@@ -772,7 +772,6 @@
    "etiqueta": null,
    "foto": "odyssey-candee.webp",
    "orden": 4,
-   "top": 3,
    "sku": "6294015188622"
   },
   {
