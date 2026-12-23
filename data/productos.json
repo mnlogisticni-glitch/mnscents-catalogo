@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T05:39:05.715Z",
+ "actualizado": "2026-12-23T19:51:50.612Z",
  "productos": [
   {
    "id": "H01",
@@ -562,7 +562,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 5,
+   "existencias": 4,
    "etiqueta": null,
    "foto": "odyssey-aqua.webp",
    "orden": 19,
