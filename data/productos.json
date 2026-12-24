@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T19:51:50.612Z",
+ "actualizado": "2026-12-24T00:05:55.157Z",
  "productos": [
   {
    "id": "H01",
@@ -264,7 +264,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 2,
+   "existencias": 1,
    "etiqueta": null,
    "foto": "9am-dive.webp",
    "orden": 9,
