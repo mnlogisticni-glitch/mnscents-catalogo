@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-25T19:40:50.779Z",
+ "actualizado": "2026-12-26T17:58:10.448Z",
  "productos": [
   {
    "id": "H01",
@@ -942,11 +942,12 @@
      "usd": 40.6
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "club-de-nuit-woman-un0x.webp",
    "orden": 10,
+   "top": 3,
    "sku": "6085010094151"
   }
  ]
