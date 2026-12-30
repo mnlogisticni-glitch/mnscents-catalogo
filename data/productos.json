@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-29T02:16:00.127Z",
+ "actualizado": "2026-12-30T21:56:22.047Z",
  "productos": [
   {
    "id": "H01",
@@ -145,7 +145,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 4,
+   "existencias": 3,
    "etiqueta": null,
    "foto": "club-de-nuit-intense-man.webp",
    "orden": 5,
@@ -413,8 +413,8 @@
      "usd": 29.3
     }
    },
-   "estado": "disponible",
-   "existencias": 1,
+   "estado": "agotado",
+   "existencias": 0,
    "etiqueta": null,
    "foto": "jean-lowe-vibe.webp",
    "orden": 14,
@@ -562,7 +562,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 4,
+   "existencias": 3,
    "etiqueta": null,
    "foto": "odyssey-aqua.webp",
    "orden": 19,
@@ -768,10 +768,11 @@
     }
    },
    "estado": "disponible",
-   "existencias": 3,
+   "existencias": 2,
    "etiqueta": null,
    "foto": "odyssey-candee.webp",
    "orden": 4,
+   "top": 2,
    "sku": "6294015188622"
   },
   {
@@ -857,7 +858,7 @@
    "etiqueta": null,
    "foto": "stallion53-paradise.webp",
    "orden": 7,
-   "top": 2,
+   "top": 3,
    "sku": "6294021909679"
   },
   {
@@ -947,7 +948,6 @@
    "etiqueta": null,
    "foto": "club-de-nuit-woman-un0x.webp",
    "orden": 10,
-   "top": 3,
    "sku": "6085010094151"
   }
  ]
