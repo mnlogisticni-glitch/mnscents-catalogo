@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-01T00:11:48.323Z",
+ "actualizado": "2027-01-02T11:14:45.664Z",
  "productos": [
   {
    "id": "H01",
@@ -772,7 +772,6 @@
    "etiqueta": null,
    "foto": "odyssey-candee.webp",
    "orden": 4,
-   "top": 2,
    "sku": "6294015188622"
   },
   {
@@ -858,7 +857,7 @@
    "etiqueta": null,
    "foto": "stallion53-paradise.webp",
    "orden": 7,
-   "top": 3,
+   "top": 2,
    "sku": "6294021909679"
   },
   {
@@ -948,6 +947,7 @@
    "etiqueta": null,
    "foto": "club-de-nuit-woman-un0x.webp",
    "orden": 10,
+   "top": 3,
    "sku": "6085010094151"
   }
  ]
