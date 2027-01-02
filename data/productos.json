@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-02T11:14:45.664Z",
+ "actualizado": "2027-01-02T18:06:06.624Z",
  "productos": [
   {
    "id": "H01",
@@ -324,7 +324,7 @@
     }
    },
    "estado": "disponible",
-   "existencias": 6,
+   "existencias": 5,
    "etiqueta": null,
    "foto": "hawas-tropical.webp",
    "orden": 11,
